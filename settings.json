@@ -1,0 +1,14 @@
+{
+  "cpuThreshold": 80,
+  "ssdThreshold": 85,
+  "gpuThreshold": 85,
+  "cooldownMinutes": 15,
+  "holdSeconds": 60,
+  "dipTolerance": 3,
+  "criticalOffset": 10,
+  "criticalSeconds": 120,
+  "gameOverlay": true,
+  "language": "en",
+  "iconStyle": "square",
+  "temperatureUnit": "c"
+}
