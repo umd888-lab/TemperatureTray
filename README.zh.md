@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="docs/images/icon.png" width="128" alt="Temperature Monitor 应用图标">
-  <h1>Temperature Monitor</h1>
+  <img src="docs/images/icon.png" width="128" alt="Temperature Tray 应用图标">
+  <h1>Temperature Tray</h1>
   <p><b>在 Windows 系统托盘中实时显示 CPU、SSD 和 GPU 温度。</b><br>
   一款小巧的原生 Windows 应用，支持过热提醒、游戏内叠加显示、°C/°F 切换和三语界面。</p>
   <p>
-    <a href="https://github.com/umd888-lab/TemperatureMonitor/releases/latest"><img alt="下载 Windows 版" src="https://img.shields.io/badge/下载-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="版本 1.5.4" src="https://img.shields.io/badge/版本-1.5.4-0078D4?style=for-the-badge">
+    <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="下载 Windows 版" src="https://img.shields.io/badge/下载-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
+    <img alt="版本 1.6.0" src="https://img.shields.io/badge/版本-1.6.0-0078D4?style=for-the-badge">
     <img alt="无需额外依赖" src="https://img.shields.io/badge/运行时-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -19,13 +19,13 @@
 
 **只需下载一个文件 — 安装程序：**
 
-### [⬇ 下载 TemperatureMonitor-Setup.exe](https://github.com/umd888-lab/TemperatureMonitor/releases/latest/download/TemperatureMonitor-Setup.exe)
+### [⬇ 下载 TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **版本：** 1.5.4 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
-- **SHA-256：** `59E718D82846AFEEC3D8755CCBE460280D6B70D29644C33BA6E042FA547F61D7`
-- 所有版本和文件：**[Releases](https://github.com/umd888-lab/TemperatureMonitor/releases)**
+- **版本：** 1.6.0 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
+- **SHA-256：** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- 所有版本和文件：**[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
-安装程序是一个自包含的单文件：其中已经包含托盘程序、全部翻译、卸载程序和文档。**不需要**单独下载 `TemperatureTray.exe`。仓库根目录中的可执行文件是同一版本的构建产物，供高级用户使用：`TemperatureMonitor-Setup.exe`（安装程序）、`TemperatureTray.exe`（主程序）和 `Uninstall.exe`（卸载程序）。
+安装程序是一个自包含的单文件：其中已经包含托盘程序、全部翻译、卸载程序和文档。**不需要**单独下载 `TemperatureTray.exe`。仓库根目录中的可执行文件是同一版本的构建产物，供高级用户使用：`TemperatureTray-Setup.exe`（安装程序）、`TemperatureTray.exe`（主程序）和 `Uninstall.exe`（卸载程序）。
 
 > [!NOTE]
 > 此构建没有代码签名证书，因此 Windows SmartScreen 可能提示发布者未知。只有在文件来自本官方仓库且 SHA-256 与上方一致时，才选择 **“更多信息” → “仍要运行”**。
@@ -43,8 +43,8 @@
 
 <table>
 <tr>
-<td align="center"><img src="docs/images/menu-zh.png" width="238" alt="Temperature Monitor 托盘菜单"><br><sub>带实时读数的托盘菜单</sub></td>
-<td align="center"><img src="docs/images/settings-zh.png" width="261" alt="Temperature Monitor 设置"><br><sub>所有设置集中在一处</sub></td>
+<td align="center"><img src="docs/images/menu-zh.png" width="238" alt="Temperature Tray 托盘菜单"><br><sub>带实时读数的托盘菜单</sub></td>
+<td align="center"><img src="docs/images/settings-zh.png" width="261" alt="Temperature Tray 设置"><br><sub>所有设置集中在一处</sub></td>
 <td align="center"><img src="docs/images/units-zh.png" width="163" alt="摄氏度与华氏度选择"><br><sub>摄氏度或华氏度</sub></td>
 </tr>
 </table>
@@ -52,7 +52,7 @@
 <table>
 <tr>
 <td align="center"><img src="docs/images/threshold-zh.png" width="420" alt="过热阈值对话框"><br><sub>编辑 CPU 过热阈值</sub></td>
-<td align="center"><img src="docs/images/installer-zh.png" width="420" alt="Temperature Monitor 安装程序"><br><sub>安装程序 — 安装前选择语言</sub></td>
+<td align="center"><img src="docs/images/installer-zh.png" width="420" alt="Temperature Tray 安装程序"><br><sub>安装程序 — 安装前选择语言</sub></td>
 </tr>
 </table>
 
@@ -78,9 +78,9 @@
 
 ## 安装
 
-1. 打开 **[Releases](https://github.com/umd888-lab/TemperatureMonitor/releases/latest)**，下载 **`TemperatureMonitor-Setup.exe`**。
+1. 打开 **[Releases](https://github.com/umd888-lab/TemperatureTray/releases/latest)**，下载 **`TemperatureTray-Setup.exe`**。
 2. 运行安装程序。在 **安装语言** 列表中选择 **English**、**Русский** 或 **简体中文** — 安装界面和安装后的应用都会使用所选语言。
-3. 如有需要，修改安装目录（默认 `C:\Program Files\TemperatureMonitor`）、自启动和立即启动选项，然后点击 **安装** 并确认管理员权限提示。
+3. 如有需要，修改安装目录（默认 `C:\Program Files\TemperatureTray`）、自启动和立即启动选项，然后点击 **安装** 并确认管理员权限提示。
 4. 托盘区域会出现温度图标。左键或右键点击图标即可打开菜单。
 
 **系统要求：** Windows 10 或 11 x64。程序使用 Windows 自带的 .NET Framework 4.x。读取 SSD 的 SMART 数据需要管理员权限；安装程序会以所需权限创建自启动任务。
@@ -109,7 +109,7 @@
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 详细的内部技术说明（俄语）。 |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | 界面本地化文本：英语（默认）、俄语、简体中文。 |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | 用户指南和更新说明（俄语）。 |
-| `TemperatureMonitor-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.5.4 版本的发布文件。 |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.6.0 版本的发布文件。 |
 
 ## 从源码构建
 

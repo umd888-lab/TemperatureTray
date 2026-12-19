@@ -44,7 +44,7 @@ $source = Split-Path -Parent $MyInvocation.MyCommand.Path
 # The data of the user (the log, the pid file, the settings) lives in the
 # own folder of the user, not in the folder of the program: the program can
 # be installed into C:\Program Files, which Windows protects from writing.
-$data = Join-Path $env:LOCALAPPDATA 'TemperatureMonitor'
+$data = Join-Path $env:LOCALAPPDATA 'TemperatureTray'
 $logFile = Join-Path $data 'update.log'
 
 try {
@@ -144,7 +144,7 @@ function Find-InstallPath {
         'C:\Tools\lhm-server',
         'C:\lhm-server',
         'C:\Program Files\lhm-server',
-        'C:\Program Files\TemperatureMonitor'
+    'C:\Program Files\TemperatureTray'
     )
     foreach ($d in (Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) {
         $candidates += (Join-Path $d.Root 'lhm-server')

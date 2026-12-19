@@ -126,14 +126,14 @@ namespace TemperatureTray
             Set("helpTopicHeat", "When the warning appears");
             Set("helpTextHeat", "When the temperature stays above the threshold for the set time (60 seconds by default, a tolerance of 3 degrees Celsius), a notification appears. After 120 seconds more it becomes critical: the threshold plus 10 degrees Celsius. The thresholds and the time are changed in Settings.");
             Set("helpTopicRemove", "How to remove it");
-            Set("helpTextRemove", "Settings -> Apps -> Installed apps -> Temperature Monitor -> Uninstall. Or the \"Uninstall Temperature Monitor\" shortcut in the Start menu, or Uninstall.exe in the program folder.");
+            Set("helpTextRemove", "Settings -> Apps -> Installed apps -> Temperature Tray -> Uninstall. Or the \"Uninstall Temperature Tray\" shortcut in the Start menu, or Uninstall.exe in the program folder.");
             Set("helpMore", "Open the full guide");
             Set("helpClose", "Close");
             Set("about", "About...");
             Set("aboutTitle", "About");
             Set("okButton", "OK");
             Set("cancelButton", "Cancel");
-            Set("appName", "Temperature");
+            Set("appName", "Temperature Tray");
             Set("autostart", "Start with Windows");
             Set("overlayMenu", "Show in games");
             Set("languageMenu", "Language");

@@ -46,12 +46,12 @@ namespace TemperatureTray
 
         // The name of the program, the way it is shown in the list of the
         // installed programs and in the properties of the files.
-        public const string ProductName = "Temperature Monitor";
+        public const string ProductName = "Temperature Tray";
 
         // The name of the file of the installer inside the folder of the
         // program. It is needed for the uninstaller of the list of the
         // installed programs.
-        public const string SetupFileName = "TemperatureMonitor-Setup.exe";
+        public const string SetupFileName = "TemperatureTray-Setup.exe";
 
         // The name of the separate uninstaller that lies in the folder of
         // the program. It is started from the list of the installed programs
@@ -156,7 +156,7 @@ namespace TemperatureTray
         {
             try
             {
-                string path = Path.Combine(Path.GetTempPath(), "TemperatureMonitorSetup-crash.txt");
+                string path = Path.Combine(Path.GetTempPath(), "TemperatureTraySetup-crash.txt");
                 File.WriteAllText(path, ex.ToString(), new UTF8Encoding(false));
             }
             catch { }
@@ -240,6 +240,7 @@ namespace TemperatureTray
                     RemoveUninstallEntry();
                     RemoveFolder(target);
                     RemoveDataFolder(dataFolder);
+                    RemoveDataFolder(Paths.LegacyDataFolder());
                     ForgetInstallPath();
                     // The installer itself can lie in the folder of the
                     // program. Windows keeps the file open while it runs, so
@@ -255,10 +256,12 @@ namespace TemperatureTray
                     // first - the file of the program cannot be written while
                     // it is in use.
                     StopProgram(target);
+                    if (IsDefaultPath(target)) { StopProgram(LegacyPath()); }
 
                     Report(result, "progress", "copying");
                     ExtractPayload(target);
                     CopyInstaller(target);
+                    RemoveLegacyInstaller(target);
                     MigrateOldData(target, dataFolder);
                     CopySettings(dataFolder);
                     ApplyLanguage(dataFolder, language);
@@ -277,6 +280,7 @@ namespace TemperatureTray
                     Report(result, "progress", "shortcuts");
                     CreateShortcuts(target);
                     WriteUninstallEntry(target);
+                    if (IsDefaultPath(target)) { RemoveFolder(LegacyPath()); }
 
                     if (runNow)
                     {
@@ -409,6 +413,39 @@ namespace TemperatureTray
             }
             catch { }
 
+            // Since version 1.6.0 the data folder is called TemperatureTray.
+            // Copy the settings and the tray icon from the previous folder,
+            // then remove the old copy so that an uninstall leaves nothing
+            // personal behind.
+            try
+            {
+                if (!string.IsNullOrEmpty(dataFolder) &&
+                    Paths.Normalize(dataFolder).Equals(Paths.Normalize(Paths.DataFolder()), StringComparison.OrdinalIgnoreCase))
+                {
+                    string legacyData = Paths.LegacyDataFolder();
+                    if (Directory.Exists(legacyData))
+                    {
+                        bool ready = true;
+                        string[] oldNames = new string[] { "settings.json", "sensor.ico", "sensor-tray.log" };
+                        foreach (string oldName in oldNames)
+                        {
+                            try
+                            {
+                                string oldFile = Path.Combine(legacyData, oldName);
+                                string newFile = Path.Combine(dataFolder, oldName);
+                                if (File.Exists(oldFile) && !File.Exists(newFile))
+                                {
+                                    File.Copy(oldFile, newFile, true);
+                                }
+                            }
+                            catch { ready = false; }
+                        }
+                        if (ready) { try { Directory.Delete(legacyData, true); } catch { } }
+                    }
+                }
+            }
+            catch { }
+
             foreach (string name in names)
             {
                 try
@@ -451,6 +488,19 @@ namespace TemperatureTray
                     return;
                 }
                 File.Copy(self, copy, true);
+            }
+            catch { }
+        }
+
+        // Older versions were called Temperature Monitor and kept their
+        // installer under the old file name. It is no longer needed after
+        // an upgrade and could be confused with the new installer.
+        private static void RemoveLegacyInstaller(string target)
+        {
+            try
+            {
+                string legacy = Path.Combine(target, "TemperatureMonitor-Setup.exe");
+                if (File.Exists(legacy)) { File.Delete(legacy); }
             }
             catch { }
         }
@@ -791,8 +841,9 @@ namespace TemperatureTray
                 {
                     return;
                 }
-                if (!string.Equals(Path.GetFileName(dataFolder.TrimEnd('\\')),
-                    "TemperatureMonitor", StringComparison.OrdinalIgnoreCase))
+                string folderName = Path.GetFileName(dataFolder.TrimEnd('\\'));
+                if (!string.Equals(folderName, Paths.DataFolderName, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(folderName, Paths.LegacyDataFolderName, StringComparison.OrdinalIgnoreCase))
                 {
                     return;
                 }
@@ -823,7 +874,35 @@ namespace TemperatureTray
             try { programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms); }
             catch { }
             if (string.IsNullOrEmpty(programs)) { return ""; }
-            return Path.Combine(programs, "Temperature Monitor");
+            return Path.Combine(programs, "Temperature Tray");
+        }
+
+        // Removes the old Start-menu folder left by Temperature Monitor.
+        // Only the exact folder that the previous versions created is
+        // touched, and never the current one.
+        private static void RemoveLegacyShortcuts()
+        {
+            try
+            {
+                string programs = "";
+                try { programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms); }
+                catch { }
+                if (string.IsNullOrEmpty(programs)) { return; }
+                string legacy = Path.Combine(programs, "Temperature Monitor");
+                string current = Path.Combine(programs, "Temperature Tray");
+                if (string.Equals(Path.GetFullPath(legacy), Path.GetFullPath(current),
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+                if (!Directory.Exists(legacy)) { return; }
+                foreach (string file in Directory.GetFiles(legacy))
+                {
+                    try { File.Delete(file); } catch { }
+                }
+                try { Directory.Delete(legacy, true); } catch { }
+            }
+            catch { }
         }
 
         // The shortcut in the menu "Start". It is made with the object
@@ -835,14 +914,15 @@ namespace TemperatureTray
             {
                 string folder = StartMenuFolder();
                 if (string.IsNullOrEmpty(folder)) { return; }
+                RemoveLegacyShortcuts();
                 if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
 
                 string exe = Path.Combine(target, "TemperatureTray.exe");
                 if (!File.Exists(exe)) { return; }
 
-                string link = Path.Combine(folder, "Temperature Monitor.lnk");
+                string link = Path.Combine(folder, "Temperature Tray.lnk");
                 MakeShortcut(link, exe, target,
-                    "Temperature Monitor - the temperature of the CPU, the SSD and the GPU",
+                    "Temperature Tray - CPU, SSD and GPU temperatures in the system tray",
                     exe + ",0");
 
                 // the shortcut of the removal, the way the programs of
@@ -852,17 +932,17 @@ namespace TemperatureTray
                 string setup = Path.Combine(target, SetupFileName);
                 if (File.Exists(uninstaller))
                 {
-                    MakeShortcut(Path.Combine(folder, "Uninstall Temperature Monitor.lnk"),
+                    MakeShortcut(Path.Combine(folder, "Uninstall Temperature Tray.lnk"),
                         uninstaller, target,
-                        "Remove Temperature Monitor from this computer",
+                        "Remove Temperature Tray from this computer",
                         exe + ",0",
                         "--target=\"" + target + "\"");
                 }
                 else if (File.Exists(setup))
                 {
-                    MakeShortcut(Path.Combine(folder, "Uninstall Temperature Monitor.lnk"),
+                    MakeShortcut(Path.Combine(folder, "Uninstall Temperature Tray.lnk"),
                         setup, target,
-                        "Remove Temperature Monitor from this computer",
+                        "Remove Temperature Tray from this computer",
                         exe + ",0",
                         "--mode=uninstall --target=\"" + target + "\"");
                 }
@@ -994,7 +1074,7 @@ namespace TemperatureTray
 
                     key.SetValue("DisplayName", ProductName, Microsoft.Win32.RegistryValueKind.String);
                     key.SetValue("DisplayVersion", ProgramVersion(), Microsoft.Win32.RegistryValueKind.String);
-                    key.SetValue("Publisher", "Temperature Monitor", Microsoft.Win32.RegistryValueKind.String);
+                    key.SetValue("Publisher", "umd888_lab", Microsoft.Win32.RegistryValueKind.String);
                     key.SetValue("InstallLocation", target, Microsoft.Win32.RegistryValueKind.String);
                     key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"),
                         Microsoft.Win32.RegistryValueKind.String);
@@ -1160,7 +1240,27 @@ namespace TemperatureTray
                 programFiles = Environment.GetEnvironmentVariable("ProgramFiles");
             }
             if (string.IsNullOrEmpty(programFiles)) { programFiles = @"C:\Program Files"; }
-            return Path.Combine(programFiles, "TemperatureMonitor");
+            return Path.Combine(programFiles, Paths.DataFolderName);
+        }
+
+        // The default folder of versions up to 1.5.4. It is used only to
+        // stop and remove the old copy when updating to the new name.
+        public static string LegacyPath()
+        {
+            string programFiles = "";
+            try { programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles); }
+            catch { }
+            if (string.IsNullOrEmpty(programFiles))
+            {
+                programFiles = Environment.GetEnvironmentVariable("ProgramFiles");
+            }
+            if (string.IsNullOrEmpty(programFiles)) { programFiles = @"C:\Program Files"; }
+            return Path.Combine(programFiles, Paths.LegacyDataFolderName);
+        }
+
+        public static bool IsDefaultPath(string path)
+        {
+            return Paths.Normalize(path).Equals(Paths.Normalize(DefaultPath()), StringComparison.OrdinalIgnoreCase);
         }
 
         // Is the program started with administrator rights?
@@ -1444,7 +1544,7 @@ namespace TemperatureTray
             texts = Installer.LoadLabels(language);
             // The title of the window: it is shown in the task bar and in the
             // list of the windows.
-            Text = TextOf("setupTitle", "Installation of Temperature Monitor");
+            Text = TextOf("setupTitle", "Temperature Tray Setup");
 
             // --- the head with the mark of the program -----------------------------
             mark = new PictureBox();
@@ -1460,7 +1560,7 @@ namespace TemperatureTray
             Controls.Add(mark);
 
             titleLabel = new Label();
-            titleLabel.Text = TextOf("setupTitle", "Installation of Temperature Monitor");
+            titleLabel.Text = TextOf("setupTitle", "Temperature Tray Setup");
             titleLabel.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             titleLabel.ForeColor = FluentMenuRenderer.TextStrong;
             titleLabel.AutoSize = false;
@@ -1471,7 +1571,7 @@ namespace TemperatureTray
             Controls.Add(titleLabel);
 
             subLabel = new Label();
-            subLabel.Text = TextOf("setupSubtitle", "The tray icon with the temperature of CPU, SSD and GPU");
+            subLabel.Text = TextOf("setupSubtitle", "CPU, SSD and GPU temperatures in your system tray");
             subLabel.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             subLabel.ForeColor = FluentMenuRenderer.TextMuted;
             subLabel.AutoSize = false;
@@ -1621,7 +1721,17 @@ namespace TemperatureTray
         private static string DefaultFolder()
         {
             string installed = Installer.InstalledPath();
-            if (!string.IsNullOrEmpty(installed) && Directory.Exists(installed)) { return installed; }
+            if (!string.IsNullOrEmpty(installed) && Directory.Exists(installed))
+            {
+                // The default folder of the old name is not reused: the new
+                // installer moves the program into TemperatureTray.
+                if (Paths.Normalize(installed).Equals(Paths.Normalize(Installer.LegacyPath()),
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return Installer.DefaultPath();
+                }
+                return installed;
+            }
             return Installer.DefaultPath();
         }
 
@@ -1677,9 +1787,9 @@ namespace TemperatureTray
         // Puts the texts of the current language into all the controls.
         private void ApplyTexts()
         {
-            Text = TextOf("setupTitle", "Installation of Temperature Monitor");
-            titleLabel.Text = TextOf("setupTitle", "Installation of Temperature Monitor");
-            subLabel.Text = TextOf("setupSubtitle", "The tray icon with the temperature of CPU, SSD and GPU");
+            Text = TextOf("setupTitle", "Temperature Tray Setup");
+            titleLabel.Text = TextOf("setupTitle", "Temperature Tray Setup");
+            subLabel.Text = TextOf("setupSubtitle", "CPU, SSD and GPU temperatures in your system tray");
             languageLabel.Text = TextOf("setupLanguage", "Installer language:");
             languageBox.AccessibleName = languageLabel.Text;
             folderLabel.Text = TextOf("setupFolder", "Folder of the installation:");
@@ -1802,7 +1912,7 @@ namespace TemperatureTray
             }
 
             resultFile = Path.Combine(Path.GetTempPath(),
-                "TemperatureMonitorSetup-" + Guid.NewGuid().ToString("N") + ".txt");
+                "TemperatureTraySetup-" + Guid.NewGuid().ToString("N") + ".txt");
 
             string arguments = "--mode=" + mode
                 + " --target=" + Installer.Quote(clean)

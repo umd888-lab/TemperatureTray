@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="docs/images/icon.png" width="128" alt="Temperature Monitor application icon">
-  <h1>Temperature Monitor</h1>
+  <img src="docs/images/icon.png" width="128" alt="Temperature Tray application icon">
+  <h1>Temperature Tray</h1>
   <p><b>Live CPU, SSD and GPU temperatures — right in your Windows system tray.</b><br>
   A small native Windows app with overheat alerts, a game overlay, °C/°F switching and a trilingual interface.</p>
   <p>
-    <a href="https://github.com/umd888-lab/TemperatureMonitor/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="Version 1.5.4" src="https://img.shields.io/badge/version-1.5.4-0078D4?style=for-the-badge">
+    <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
+    <img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-0078D4?style=for-the-badge">
     <img alt="No dependencies" src="https://img.shields.io/badge/runtime-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -19,13 +19,13 @@
 
 **You only need one file — the installer:**
 
-### [⬇ Download TemperatureMonitor-Setup.exe](https://github.com/umd888-lab/TemperatureMonitor/releases/latest/download/TemperatureMonitor-Setup.exe)
+### [⬇ Download TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **Version:** 1.5.4 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
-- **SHA-256:** `59E718D82846AFEEC3D8755CCBE460280D6B70D29644C33BA6E042FA547F61D7`
-- All versions and assets: **[Releases](https://github.com/umd888-lab/TemperatureMonitor/releases)**
+- **Version:** 1.6.0 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
+- **SHA-256:** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- All versions and assets: **[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
-The installer is a single self-contained file: it already includes the tray app, all translations, the uninstaller and the documentation. Downloading `TemperatureTray.exe` separately is **not** required. The compiled files in the repository root are the same build artifacts for advanced users: `TemperatureMonitor-Setup.exe` (installer), `TemperatureTray.exe` (main app) and `Uninstall.exe`.
+The installer is a single self-contained file: it already includes the tray app, all translations, the uninstaller and the documentation. Downloading `TemperatureTray.exe` separately is **not** required. The compiled files in the repository root are the same build artifacts for advanced users: `TemperatureTray-Setup.exe` (installer), `TemperatureTray.exe` (main app) and `Uninstall.exe`.
 
 > [!NOTE]
 > The build is not code-signed, so Windows SmartScreen may warn about an unknown publisher. Use **More info → Run anyway** only if you downloaded the file from this official repository and the SHA-256 matches.
@@ -43,8 +43,8 @@ The installer is a single self-contained file: it already includes the tray app,
 
 <table>
 <tr>
-<td align="center"><img src="docs/images/menu-en.png" width="238" alt="Temperature Monitor tray menu"><br><sub>Tray menu with live readings</sub></td>
-<td align="center"><img src="docs/images/settings-en.png" width="302" alt="Temperature Monitor settings"><br><sub>Every setting in one place</sub></td>
+<td align="center"><img src="docs/images/menu-en.png" width="238" alt="Temperature Tray tray menu"><br><sub>Tray menu with live readings</sub></td>
+<td align="center"><img src="docs/images/settings-en.png" width="302" alt="Temperature Tray settings"><br><sub>Every setting in one place</sub></td>
 <td align="center"><img src="docs/images/units-en.png" width="242" alt="Celsius and Fahrenheit choice"><br><sub>Celsius or Fahrenheit</sub></td>
 </tr>
 </table>
@@ -52,7 +52,7 @@ The installer is a single self-contained file: it already includes the tray app,
 <table>
 <tr>
 <td align="center"><img src="docs/images/threshold-en.png" width="420" alt="Overheat threshold dialog"><br><sub>Editing the CPU overheat threshold</sub></td>
-<td align="center"><img src="docs/images/installer-en.png" width="420" alt="Temperature Monitor installer"><br><sub>Installer — choose the language before installing</sub></td>
+<td align="center"><img src="docs/images/installer-en.png" width="420" alt="Temperature Tray installer"><br><sub>Installer — choose the language before installing</sub></td>
 </tr>
 </table>
 
@@ -78,9 +78,9 @@ The installer is a single self-contained file: it already includes the tray app,
 
 ## Installation
 
-1. Open **[Releases](https://github.com/umd888-lab/TemperatureMonitor/releases/latest)** and download **`TemperatureMonitor-Setup.exe`**.
+1. Open **[Releases](https://github.com/umd888-lab/TemperatureTray/releases/latest)** and download **`TemperatureTray-Setup.exe`**.
 2. Run the installer. In the **Installer language** list choose **English**, **Русский** or **简体中文** — the installer interface and the installed app will use that language.
-3. Check the installation folder (default: `C:\Program Files\TemperatureMonitor`), the autostart and launch options, then click **Install** and confirm the administrator prompt.
+3. Check the installation folder (default: `C:\Program Files\TemperatureTray`), the autostart and launch options, then click **Install** and confirm the administrator prompt.
 4. The tray icon appears in the notification area. Left- or right-click it to open the menu.
 
 **Requirements:** Windows 10 or 11 x64. The app uses .NET Framework 4.x, which is already part of Windows. Reading SMART data from the SSD requires administrator rights; the installer sets up the autostart task with the required privileges.
@@ -109,7 +109,7 @@ The installer is a single self-contained file: it already includes the tray app,
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Detailed engineering notes (in Russian). |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | UI translations: English (default), Russian and Simplified Chinese. |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | User guide and update notes (in Russian). |
-| `TemperatureMonitor-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.5.4 release binaries. |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.6.0 release binaries. |
 
 ## Building from source
 

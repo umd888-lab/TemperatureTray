@@ -67,8 +67,8 @@ namespace TemperatureTray
             {
                 if (!quiet)
                 {
-                    string text = Text(labels, "uninstNoProgram", "Temperature Monitor was not found in the folder: {0}");
-                    MessageBox.Show(text.Replace("{0}", target), "Temperature Monitor",
+                    string text = Text(labels, "uninstNoProgram", "Temperature Tray was not found in the folder: {0}");
+                    MessageBox.Show(text.Replace("{0}", target), "Temperature Tray",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 return 2;
@@ -102,7 +102,7 @@ namespace TemperatureTray
             if (ownResult)
             {
                 result = Path.Combine(Path.GetTempPath(),
-                    "TemperatureMonitorUninstall-" + Guid.NewGuid().ToString("N") + ".txt");
+                    "TemperatureTrayUninstall-" + Guid.NewGuid().ToString("N") + ".txt");
             }
 
             int code = Installer.RunUninstall(target, dataFolder, result);
@@ -115,7 +115,7 @@ namespace TemperatureTray
             {
                 if (string.IsNullOrEmpty(error)) { error = "?"; }
                 string text = Text(labels, "setupError", "Error: {0}").Replace("{0}", error);
-                MessageBox.Show(text, "Temperature Monitor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(text, "Temperature Tray", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return code;
         }

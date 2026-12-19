@@ -46,7 +46,7 @@ namespace TemperatureTray
                     }
                     return asm.GetName().Version.ToString();
                 }
-                catch { return "1.5.4"; }
+                catch { return "1.6.0"; }
             }
         }
         public const string AppId = "Temperature.Monitor";

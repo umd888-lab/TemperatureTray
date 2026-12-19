@@ -5,16 +5,16 @@ using System.Runtime.InteropServices;
 //
 // It is a separate file from AssemblyInfo.cs, because the program and
 // the installer are two different programs with two different names.
-[assembly: AssemblyTitle("Temperature Monitor Setup")]
-[assembly: AssemblyDescription("The installer of Temperature Monitor")]
-[assembly: AssemblyCompany("Temperature Monitor")]
-[assembly: AssemblyProduct("Temperature Monitor")]
+[assembly: AssemblyTitle("Temperature Tray Setup")]
+[assembly: AssemblyDescription("CPU, SSD and GPU temperatures in your system tray")]
+[assembly: AssemblyCompany("umd888_lab")]
+[assembly: AssemblyProduct("Temperature Tray")]
 [assembly: AssemblyCopyright("Copyright (c) 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
 [assembly: ComVisible(false)]
 
-[assembly: AssemblyVersion("1.5.4.0")]
-[assembly: AssemblyFileVersion("1.5.4.0")]
-[assembly: AssemblyInformationalVersion("1.5.4")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyInformationalVersion("1.6.0")]

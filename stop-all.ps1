@@ -23,7 +23,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 # The data of the user (the log, the pid file, the settings) lives in the
 # own folder of the user, not in the folder of the program: the program can
 # be installed into C:\Program Files, which Windows protects from writing.
-$data = Join-Path $env:LOCALAPPDATA 'TemperatureMonitor'
+$data = Join-Path $env:LOCALAPPDATA 'TemperatureTray'
 $pidFile = Join-Path $data 'sensor-tray.pid'
 
 try {

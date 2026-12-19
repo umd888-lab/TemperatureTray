@@ -38,7 +38,8 @@ if (-not (Test-Path $SourceDir)) { throw "The source folder was not found: $Sour
 # --- the files that go into the installer -----------------------------------
 # The installer itself and the old script of the tray do not go inside:
 # the installer must not contain a copy of itself.
-$skip = @('temperaturemonitor-setup.exe', 'sensor-tray.ps1', 'sensor.ico')
+$skip = @('temperaturetray-setup.exe', 'temperaturemonitor-setup.exe', 'sensor-tray.ps1', 'sensor.ico',
+    'readme.md', 'readme.ru.md', 'readme.zh.md')
 
 $files = @()
 foreach ($f in (Get-ChildItem -LiteralPath $SourceDir -File | Sort-Object Name)) {
@@ -95,7 +96,7 @@ $manifestFile = Join-Path $WorkDir 'payload.manifest'
 $resources += ,@($manifestFile, 'payload.manifest')
 
 # --- compile ----------------------------------------------------------------
-$outFile = Join-Path $OutDir 'TemperatureMonitor-Setup.exe'
+$outFile = Join-Path $OutDir 'TemperatureTray-Setup.exe'
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir | Out-Null }
 
 $src = Join-Path $ProjectDir 'src'

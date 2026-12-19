@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="docs/images/icon.png" width="128" alt="Иконка Temperature Monitor">
-  <h1>Temperature Monitor</h1>
+  <img src="docs/images/icon.png" width="128" alt="Иконка Temperature Tray">
+  <h1>Temperature Tray</h1>
   <p><b>Текущая температура CPU, SSD и GPU прямо в системном трее Windows.</b><br>
   Компактное нативное приложение с предупреждениями о перегреве, оверлеем в играх, шкалами °C/°F и интерфейсом на трёх языках.</p>
   <p>
-    <a href="https://github.com/umd888-lab/TemperatureMonitor/releases/latest"><img alt="Скачать для Windows" src="https://img.shields.io/badge/Скачать-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="Версия 1.5.4" src="https://img.shields.io/badge/версия-1.5.4-0078D4?style=for-the-badge">
+    <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="Скачать для Windows" src="https://img.shields.io/badge/Скачать-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
+    <img alt="Версия 1.6.0" src="https://img.shields.io/badge/версия-1.6.0-0078D4?style=for-the-badge">
     <img alt="Без зависимостей" src="https://img.shields.io/badge/runtime-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -19,13 +19,13 @@
 
 **Для установки нужен только один файл — установщик:**
 
-### [⬇ Скачать TemperatureMonitor-Setup.exe](https://github.com/umd888-lab/TemperatureMonitor/releases/latest/download/TemperatureMonitor-Setup.exe)
+### [⬇ Скачать TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **Версия:** 1.5.4 · **ОС:** Windows 10 / 11 x64 · **Размер:** ~0,6 МБ
-- **SHA-256:** `59E718D82846AFEEC3D8755CCBE460280D6B70D29644C33BA6E042FA547F61D7`
-- Все версии и файлы: **[Релизы](https://github.com/umd888-lab/TemperatureMonitor/releases)**
+- **Версия:** 1.6.0 · **ОС:** Windows 10 / 11 x64 · **Размер:** ~0,6 МБ
+- **SHA-256:** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- Все версии и файлы: **[Релизы](https://github.com/umd888-lab/TemperatureTray/releases)**
 
-Установщик — один самодостаточный файл: внутри уже есть программа для трея, все переводы, деинсталлятор и документация. Отдельно скачивать `TemperatureTray.exe` **не нужно**. Файлы в корне репозитория — те же готовые сборки для опытных пользователей: `TemperatureMonitor-Setup.exe` (установщик), `TemperatureTray.exe` (программа) и `Uninstall.exe`.
+Установщик — один самодостаточный файл: внутри уже есть программа для трея, все переводы, деинсталлятор и документация. Отдельно скачивать `TemperatureTray.exe` **не нужно**. Файлы в корне репозитория — те же готовые сборки для опытных пользователей: `TemperatureTray-Setup.exe` (установщик), `TemperatureTray.exe` (программа) и `Uninstall.exe`.
 
 > [!NOTE]
 > Сборка не подписана сертификатом, поэтому Windows SmartScreen может предупредить о неизвестном издателе. Нажимайте **«Подробнее» → «Выполнить в любом случае»**, только если файл скачан из официального репозитория и контрольная сумма SHA-256 совпадает.
@@ -43,8 +43,8 @@
 
 <table>
 <tr>
-<td align="center"><img src="docs/images/menu-ru.png" width="238" alt="Меню Temperature Monitor"><br><sub>Меню в трее с текущими показаниями</sub></td>
-<td align="center"><img src="docs/images/settings-ru.png" width="299" alt="Настройки Temperature Monitor"><br><sub>Все настройки в одном меню</sub></td>
+<td align="center"><img src="docs/images/menu-ru.png" width="238" alt="Меню Temperature Tray"><br><sub>Меню в трее с текущими показаниями</sub></td>
+<td align="center"><img src="docs/images/settings-ru.png" width="299" alt="Настройки Temperature Tray"><br><sub>Все настройки в одном меню</sub></td>
 <td align="center"><img src="docs/images/units-ru.png" width="258" alt="Выбор шкалы температуры"><br><sub>Градусы Цельсия или Фаренгейта</sub></td>
 </tr>
 </table>
@@ -52,7 +52,7 @@
 <table>
 <tr>
 <td align="center"><img src="docs/images/threshold-ru.png" width="420" alt="Диалог порога перегрева"><br><sub>Настройка порога перегрева CPU</sub></td>
-<td align="center"><img src="docs/images/installer-ru.png" width="420" alt="Установщик Temperature Monitor"><br><sub>Установщик — язык выбирается до установки</sub></td>
+<td align="center"><img src="docs/images/installer-ru.png" width="420" alt="Установщик Temperature Tray"><br><sub>Установщик — язык выбирается до установки</sub></td>
 </tr>
 </table>
 
@@ -78,9 +78,9 @@
 
 ## Установка
 
-1. Откройте **[Релизы](https://github.com/umd888-lab/TemperatureMonitor/releases/latest)** и скачайте **`TemperatureMonitor-Setup.exe`**.
+1. Откройте **[Релизы](https://github.com/umd888-lab/TemperatureTray/releases/latest)** и скачайте **`TemperatureTray-Setup.exe`**.
 2. Запустите установщик. В списке **«Язык установщика»** выберите **English**, **Русский** или **简体中文** — на этом языке будет работать и установщик, и приложение.
-3. При необходимости измените папку установки (по умолчанию `C:\Program Files\TemperatureMonitor`), параметры автозапуска и запуска, нажмите **«Установить»** и подтвердите запрос администратора.
+3. При необходимости измените папку установки (по умолчанию `C:\Program Files\TemperatureTray`), параметры автозапуска и запуска, нажмите **«Установить»** и подтвердите запрос администратора.
 4. Значок появится в области уведомлений. Нажмите на него, чтобы открыть меню.
 
 **Требования:** Windows 10 или 11 x64. Приложение использует .NET Framework 4.x, который уже входит в состав Windows. Для чтения SMART-данных SSD нужны права администратора — установщик создаёт задачу автозапуска с нужными правами.
@@ -109,7 +109,7 @@
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Подробные технические заметки о внутреннем устройстве (на русском). |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | Локализация интерфейса: английская (по умолчанию), русская и китайская. |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | Руководство пользователя и памятка по обновлению. |
-| `TemperatureMonitor-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Готовые сборки версии 1.5.4. |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Готовые сборки версии 1.6.0. |
 
 ## Сборка из исходников
 

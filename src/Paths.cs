@@ -18,7 +18,10 @@ namespace TemperatureTray
     public static class Paths
     {
         // The name of the folder with the data of the user.
-        public const string DataFolderName = "TemperatureMonitor";
+        public const string DataFolderName = "TemperatureTray";
+
+        // The data folder used by the previous name of the program.
+        public const string LegacyDataFolderName = "TemperatureMonitor";
 
         // The folder of the program: the folder of the file, not the working
         // directory - the program is started from different places.
@@ -52,9 +55,51 @@ namespace TemperatureTray
             try
             {
                 if (!Directory.Exists(folder)) { Directory.CreateDirectory(folder); }
+                CopyLegacyData(folder);
             }
             catch { }
             return folder;
+        }
+
+        // The application was called Temperature Monitor before version
+        // 1.6.0. Its settings and tray icon are copied once into the new
+        // folder, so an update keeps the user's preferences.
+        private static void CopyLegacyData(string folder)
+        {
+            try
+            {
+                string legacy = LegacyDataFolder();
+                if (Normalize(folder).Equals(Normalize(legacy), StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+                if (!Directory.Exists(legacy)) { return; }
+                string[] names = new string[] { "settings.json", "sensor.ico", "sensor-tray.log" };
+                foreach (string name in names)
+                {
+                    string oldPath = Path.Combine(legacy, name);
+                    string newPath = Path.Combine(folder, name);
+                    try
+                    {
+                        if (File.Exists(oldPath) && !File.Exists(newPath))
+                        {
+                            File.Copy(oldPath, newPath, true);
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
+        // The data folder that previous versions used.
+        public static string LegacyDataFolder()
+        {
+            string local = "";
+            try { local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); }
+            catch { }
+            if (string.IsNullOrEmpty(local)) { local = ProgramFolder(); }
+            return Path.Combine(local, LegacyDataFolderName);
         }
 
         // The path of a file in the folder of the data of the user.
