@@ -30,6 +30,16 @@ The installer is a single self-contained file: it already includes the tray app,
 > [!NOTE]
 > The build is not code-signed, so Windows SmartScreen may warn about an unknown publisher. Use **More info → Run anyway** only if you downloaded the file from this official repository and the SHA-256 matches.
 
+## Where to find it
+
+Temperature Tray has no main window. After installation look at the **notification area (system tray)** at the bottom-right of the Windows taskbar, next to the clock. The app is the coloured square with the CPU temperature in degrees — green means normal, and the colour changes as it gets hotter. Hover over it for readings, or click it to open the menu.
+
+<p align="center">
+  <img src="docs/images/where-en.png" width="900" alt="Where to find Temperature Tray: the green tile with temperature digits in the Windows system tray">
+</p>
+
+**Don’t see the tile?** Click the **^** chevron to the left of the tray icons to show hidden icons. You can also drag the green tile onto the visible part of the taskbar.
+
 ## What it does
 
 - **Live temperature in the system tray.** The CPU temperature is drawn as digits directly on the tray icon; the background colour reflects how hot it is. SSD and GPU readings are shown in the tooltip when available.
