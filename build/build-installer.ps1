@@ -22,13 +22,18 @@
 
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)][string]$SourceDir,
-    [Parameter(Mandatory = $true)][string]$OutDir,
-    [string]$ProjectDir = 'C:\Users\user\Desktop\lhm-server',
-    [string]$WorkDir = 'C:\Users\user\Desktop\Temp\temperature-monitor\_payload'
+    [string]$SourceDir = '',
+    [string]$OutDir = '',
+    [string]$ProjectDir = '',
+    [string]$WorkDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ([string]::IsNullOrEmpty($ProjectDir)) { $ProjectDir = Split-Path -Parent $PSScriptRoot }
+if ([string]::IsNullOrEmpty($SourceDir)) { $SourceDir = $ProjectDir }
+if ([string]::IsNullOrEmpty($OutDir)) { $OutDir = $ProjectDir }
+if ([string]::IsNullOrEmpty($WorkDir)) { $WorkDir = Join-Path $env:TEMP 'TemperatureTray-payload' }
 
 $csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { throw "csc.exe was not found: $csc" }

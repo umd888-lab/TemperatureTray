@@ -104,6 +104,56 @@ namespace TemperatureTray
             catch { amdAllowed = false; }
         }
 
+        // The processor is an AMD one. The result is cached: the name of the
+        // processor does not change while the program is running.
+        private static int cpuVendorState = 0;
+        private static bool IsAmdCpu()
+        {
+            if (cpuVendorState != 0) { return cpuVendorState == 1; }
+
+            bool amd = false;
+            try
+            {
+                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
+                           "SELECT Manufacturer FROM Win32_Processor"))
+                using (ManagementObjectCollection rows = searcher.Get())
+                {
+                    foreach (ManagementObject row in rows)
+                    {
+                        object raw = row["Manufacturer"];
+                        if (raw == null) { continue; }
+                        string text = Convert.ToString(raw, CultureInfo.InvariantCulture);
+                        if (text.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            text.IndexOf("AuthenticAMD", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            amd = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            cpuVendorState = amd ? 1 : 2;
+            return amd;
+        }
+
+        // Reads the sensor log of the AMD video driver once for this cycle.
+        // Both the processor and the graphics reading use the same snapshot.
+        public static void RefreshAdl()
+        {
+            Adl.Refresh();
+        }
+
+        // The last CPU reading came directly from the AMD driver. Such a
+        // reading does not need the "wait for a second sample" guard that the
+        // firmware thermal zone needs when it suddenly drops.
+        private static bool lastCpuDirect = false;
+        public static bool CpuReadingIsDirect
+        {
+            get { return lastCpuDirect; }
+        }
+
         // The temperature of the system. There are two Windows ways to read it:
         //   1. Win32_PerfFormattedData_Counters_ThermalZoneInformation
         //   2. MSAcpi_ThermalZoneTemperature (root\wmi)
@@ -111,9 +161,27 @@ namespace TemperatureTray
         // administrator rights and the kernel keeps it up to date. The WMI
         // class needs administrator rights and on some laptops it freezes on
         // an old value, so it is only used when the counter is missing.
+        //
+        // On an AMD APU the firmware thermal zone can be a useless number
+        // (for example 20 C at full load). The ADL sensor log of the AMD
+        // display driver contains the real processor temperature, so it is
+        // used first for an AMD processor.
         public static List<Reading> GetThermalZone()
         {
             List<Reading> result = new List<Reading>();
+            lastCpuDirect = false;
+
+            if (IsAmdCpu())
+            {
+                double direct;
+                if (Adl.TryGetCpuTemperature(out direct))
+                {
+                    lastCpuDirect = true;
+                    result.Add(new Reading("CPU", direct));
+                    return result;
+                }
+            }
+
             bool counterAnswers = false;
             try
             {
@@ -196,6 +264,19 @@ namespace TemperatureTray
                         object rawName = disk["FriendlyName"];
                         if (rawName != null) { name = Convert.ToString(rawName, CultureInfo.InvariantCulture); }
 
+                        // A USB flash drive is not the internal SSD. Its
+                        // reliability counter may report 0 C, and when it is
+                        // enumerated before the SSD, it used to hide the real
+                        // disk temperature.
+                        object rawBus = disk["BusType"];
+                        int busType = -1;
+                        if (rawBus != null)
+                        {
+                            try { busType = Convert.ToInt32(rawBus, CultureInfo.InvariantCulture); }
+                            catch { }
+                        }
+                        if (busType == 7) { continue; }
+
                         double temperature = 0;
                         bool found = false;
                         try
@@ -243,7 +324,7 @@ namespace TemperatureTray
                             catch { }
                         }
 
-                        if (found)
+                        if (found && temperature > 0 && temperature < 100)
                         {
                             result.Add(new Reading(name, temperature));
                         }
@@ -607,6 +688,8 @@ namespace TemperatureTray
             List<Reading> result = GetNvml();
             if (result.Count > 0) { return result; }
             result = GetNvidiaSmi();
+            if (result.Count > 0) { return result; }
+            result = Adl.GetGpuTemperatures();
             if (result.Count > 0) { return result; }
             return GetAmdSmi();
         }

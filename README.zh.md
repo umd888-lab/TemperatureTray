@@ -5,7 +5,7 @@
   一款小巧的原生 Windows 应用，支持过热提醒、游戏内叠加显示、°C/°F 切换和三语界面。</p>
   <p>
     <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="下载 Windows 版" src="https://img.shields.io/badge/下载-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="版本 1.6.0" src="https://img.shields.io/badge/版本-1.6.0-0078D4?style=for-the-badge">
+    <img alt="版本 1.8.0" src="https://img.shields.io/badge/版本-1.8.0-0078D4?style=for-the-badge">
     <img alt="无需额外依赖" src="https://img.shields.io/badge/运行时-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -21,8 +21,8 @@
 
 ### [⬇ 下载 TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **版本：** 1.6.0 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
-- **SHA-256：** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- **版本：** 1.8.0 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
+- **SHA-256：** `1404BAAEB2FC87502525A3C015305478F18538B097AAA56503FAB50EF3A3BF1D`
 - 所有版本和文件：**[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
 安装程序是一个自包含的单文件：其中已经包含托盘程序、全部翻译、卸载程序和文档。**不需要**单独下载 `TemperatureTray.exe`。仓库根目录中的可执行文件是同一版本的构建产物，供高级用户使用：`TemperatureTray-Setup.exe`（安装程序）、`TemperatureTray.exe`（主程序）和 `Uninstall.exe`（卸载程序）。
@@ -43,9 +43,10 @@
 ## 主要功能
 
 - **托盘实时温度。** CPU 温度直接以数字显示在托盘图标上，背景颜色随温度变化。鼠标悬停时还会显示 SSD 和 GPU 读数（如果传感器可用）。
+- **无需额外下载的 AMD 支持。** 在 AMD Ryzen 上，CPU 和集成显卡温度来自已安装的 AMD 显示驱动程序自带的 AMD Display Library (ADL)。无需额外工具或驱动程序；如果驱动程序未提供传感器，则相应读数不会显示。
 - **过热保护。** 可为 CPU、SSD 和 GPU 分别设置阈值。温度超过阈值并持续设定时间后会显示通知；如果继续升高，还会出现严重警告。阈值可以关闭。
 - **°C / °F。** 整个界面都可以在摄氏度和华氏度之间切换：托盘数字、提示、菜单、游戏叠加层、通知、关于窗口甚至阈值对话框都会自动换算。
-- **游戏内叠加层。** 可选在全屏游戏画面左上角显示当前温度读数。
+- **带 FPS 的游戏内叠加层。** 可选在全屏游戏画面左上角显示当前温度和游戏 FPS。FPS 通过 ETW 读取显卡驱动的 Present 事件，不会注入游戏进程。
 - **三种语言。** English（默认）、Русский 和简体中文 — 应用、安装程序和卸载程序均支持。安装时可以选语言，之后也可以在菜单中随时更改。
 - **为 Windows 打造。** 支持高 DPI，原生系统托盘集成，通过任务计划程序实现自启动，采用 Fluent 风格窗口。没有服务器、遥测或多余的后台服务。
 
@@ -69,6 +70,11 @@
 <p align="center">
   <img src="docs/images/overlay-example.png" width="620" alt="温度叠加层示例"><br>
   <sub>游戏内叠加层（示意示例，背景为模拟游戏画面）</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/overlay-fps-example.png" width="820" alt="带温度和 FPS 的叠加层"><br>
+  <sub>带 FPS 的叠加层（全屏 Direct3D 测试窗口的实际输出）</sub>
 </p>
 
 ### 同一界面，三种语言
@@ -114,16 +120,18 @@
 | 路径 | 说明 |
 |---|---|
 | [`src/`](src) | 应用源代码（C# / WinForms，.NET Framework 4.x）。 |
-| [`build/`](build) | 图标资源和构建脚本：`app.ico`、`app-icon.png`、`make_app_icon.py`、`build-installer.ps1`。 |
+| [`build/`](build) | 图标资源和构建脚本：`app.ico`、`app-icon.png`、`make_app_icon.py`、`build-app.ps1`、`build-uninstaller.ps1`、`build-installer.ps1`。 |
 | [`docs/images/`](docs/images) | 本 README 使用的截图。 |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 详细的内部技术说明（俄语）。 |
+| [`docs/TEST-AMD.md`](docs/TEST-AMD.md) | 在 Ryzen 7 H 255 + Radeon 780M 上的 AMD 传感器验证（俄语）。 |
+| [`docs/TEST-FPS.md`](docs/TEST-FPS.md) | 在 Windows 11 上验证游戏内 FPS（俄语）。 |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | 界面本地化文本：英语（默认）、俄语、简体中文。 |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | 用户指南和更新说明（俄语）。 |
-| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.6.0 版本的发布文件。 |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.8.0 版本的发布文件。 |
 
 ## 从源码构建
 
-图形界面使用纯 C# 编写，可直接用 .NET Framework 自带的 `csc.exe` 编译，不需要 Visual Studio 或 NuGet 包。托盘程序由 `src/` 编译为 `TemperatureTray.exe`；`build/build-installer.ps1` 将发行文件压缩进单文件安装程序，并从 `src/Installer.cs` 等文件编译安装程序。Python 3（Pillow 和 NumPy）仅用于通过 `build/make_app_icon.py` 从 `build/app-icon-source.png` 重新生成应用图标。
+图形界面使用纯 C# 编写，可直接用 .NET Framework 自带的 `csc.exe` 编译，不需要 Visual Studio 或 NuGet 包。`build/build-app.ps1` 从 `src/` 构建托盘程序 `TemperatureTray.exe`，`build/build-uninstaller.ps1` 构建 `Uninstall.exe`，`build/build-installer.ps1` 将发行文件压缩进单文件安装程序，并从 `src/Installer.cs` 等文件编译安装程序。Python 3（Pillow 和 NumPy）仅用于通过 `build/make_app_icon.py` 从 `build/app-icon-source.png` 重新生成应用图标。
 
 ## 作者
 

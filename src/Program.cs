@@ -46,7 +46,7 @@ namespace TemperatureTray
                     }
                     return asm.GetName().Version.ToString();
                 }
-                catch { return "1.6.0"; }
+                catch { return "1.8.0"; }
             }
         }
         public const string AppId = "Temperature.Monitor";
@@ -102,6 +102,8 @@ namespace TemperatureTray
         // the temperature line over a fullscreen game (it is created only
         // when it is really needed)
         private static GameOverlay gameOverlay = null;
+        private static FpsMonitor fpsMonitor = null;
+        private static int fpsLoggedPid = 0;
 
         // the icon of the notification area
         private static int dpi = 96;
@@ -667,6 +669,10 @@ namespace TemperatureTray
 
             BuildMenu();
 
+            // A previous copy may have been stopped while it was counting
+            // frames; its ETW session must not stay in the system.
+            FpsMonitor.ClearStaleSession();
+
             // The readings of the sensors are collected in a background
             // thread, so the icon never freezes.
             Thread collector = new Thread(new ThreadStart(CollectorLoop));
@@ -685,6 +691,7 @@ namespace TemperatureTray
             PromoteIcon();
 
             Application.Run();
+            StopFpsMonitor();
         }
 
         // The menu of the tray.
@@ -1019,6 +1026,10 @@ namespace TemperatureTray
 
             while (true)
             {
+                // One ADL sensor query gives both the processor and the
+                // graphics temperature on an AMD APU.
+                Sensors.RefreshAdl();
+
                 // Every sensor is stored right after it was read, so a slow
                 // source (a driver tool that hangs) never delays the other
                 // values.
@@ -1035,7 +1046,7 @@ namespace TemperatureTray
                             // of Windows sometimes gives a wrong low number
                             // for a few seconds. The new value is shown only
                             // when the next reading confirms it.
-                            if (cpuValue.HasValue && value < cpuValue.Value - 15)
+                            if (!Sensors.CpuReadingIsDirect && cpuValue.HasValue && value < cpuValue.Value - 15)
                             {
                                 if (cpuPending.HasValue && Math.Abs(value - cpuPending.Value) <= 3)
                                 {
@@ -1405,8 +1416,8 @@ namespace TemperatureTray
             UpdateOverlay();
         }
 
-        // The temperature line over a fullscreen game. The readings are taken
-        // from the cache; the line is shown only while a fullscreen
+        // The temperature and FPS line over a fullscreen game. The readings
+        // are taken from the cache; the line is shown only while a fullscreen
         // application is in the foreground and the option is on.
         private static void UpdateOverlay()
         {
@@ -1414,16 +1425,23 @@ namespace TemperatureTray
             {
                 if (!settings.GameOverlay)
                 {
+                    StopFpsMonitor();
                     if (gameOverlay != null) { gameOverlay.HideOverlay(); }
                     return;
                 }
                 Rectangle monitor;
                 int dpi;
-                if (!GameOverlay.FullscreenForeground(out monitor, out dpi))
+                int processId;
+                if (!GameOverlay.FullscreenForeground(out monitor, out dpi, out processId))
                 {
+                    if (fpsMonitor != null)
+                    {
+                        try { fpsMonitor.TargetPid = 0; } catch { }
+                    }
                     if (gameOverlay != null) { gameOverlay.HideOverlay(); }
                     return;
                 }
+                EnsureFpsMonitor(processId);
                 double? cpu;
                 double? ssd;
                 double? gpu;
@@ -1451,6 +1469,30 @@ namespace TemperatureTray
                     texts.Add(FormatReading("tipGpu", gpu.Value));
                     colors.Add(GameOverlay.ColorOf(TempIcon.LevelOf(gpu, settings.GpuThreshold)));
                 }
+
+                double fps = 0;
+                bool fpsAvailable = false;
+                if (fpsMonitor != null)
+                {
+                    fps = fpsMonitor.SampleFps();
+                    fpsAvailable = fpsMonitor.Available;
+                }
+                if (fpsAvailable && fps >= 1.0)
+                {
+                    int roundedFps = (int)Math.Round(fps);
+                    texts.Add("FPS " + roundedFps.ToString(CultureInfo.InvariantCulture));
+                    if (fpsLoggedPid != processId)
+                    {
+                        Log.Write("FPS overlay: " + roundedFps + " (PID " + processId + ")");
+                        fpsLoggedPid = processId;
+                    }
+                }
+                else
+                {
+                    texts.Add("FPS \u2014");
+                }
+                colors.Add(GameOverlay.ColorOf("ok"));
+
                 if (texts.Count == 0)
                 {
                     if (gameOverlay != null) { gameOverlay.HideOverlay(); }
@@ -1463,6 +1505,37 @@ namespace TemperatureTray
             {
                 Log.Write("The overlay failed: " + ex.Message);
             }
+        }
+
+        // Starts the ETW counter on the first fullscreen game. It stays
+        // inactive until a game process is set, so it costs nothing while
+        // the tray only shows temperatures.
+        private static void EnsureFpsMonitor(int processId)
+        {
+            if (processId <= 0) { return; }
+            if (fpsMonitor == null)
+            {
+                FpsMonitor created = new FpsMonitor();
+                fpsMonitor = created;
+                created.Start();
+                if (!created.Available)
+                {
+                    Log.Write("FPS monitor is not available: " + created.LastError);
+                }
+            }
+            try { fpsMonitor.TargetPid = processId; } catch { }
+        }
+
+        private static void StopFpsMonitor()
+        {
+            if (fpsMonitor == null) { return; }
+            try
+            {
+                fpsMonitor.TargetPid = 0;
+                fpsMonitor.Dispose();
+            }
+            catch { }
+            fpsMonitor = null;
         }
 
         // The icon of the notification area. The icon is rebuilt only when the

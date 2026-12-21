@@ -141,8 +141,15 @@ namespace TemperatureTray
         // not be the desktop or the taskbar.
         public static bool FullscreenForeground(out Rectangle monitor, out int dpi)
         {
+            int processId;
+            return FullscreenForeground(out monitor, out dpi, out processId);
+        }
+
+        public static bool FullscreenForeground(out Rectangle monitor, out int dpi, out int processId)
+        {
             monitor = Rectangle.Empty;
             dpi = Dpi.Value;
+            processId = 0;
             try
             {
                 IntPtr hwnd = GetForegroundWindow();
@@ -151,6 +158,7 @@ namespace TemperatureTray
                 uint pid;
                 GetWindowThreadProcessId(hwnd, out pid);
                 if (pid == 0) { return false; }
+                processId = (int)pid;
                 try
                 {
                     if (pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id) { return false; }

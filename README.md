@@ -5,7 +5,7 @@
   A small native Windows app with overheat alerts, a game overlay, °C/°F switching and a trilingual interface.</p>
   <p>
     <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-0078D4?style=for-the-badge">
+    <img alt="Version 1.8.0" src="https://img.shields.io/badge/version-1.8.0-0078D4?style=for-the-badge">
     <img alt="No dependencies" src="https://img.shields.io/badge/runtime-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -21,8 +21,8 @@
 
 ### [⬇ Download TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **Version:** 1.6.0 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
-- **SHA-256:** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- **Version:** 1.8.0 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
+- **SHA-256:** `1404BAAEB2FC87502525A3C015305478F18538B097AAA56503FAB50EF3A3BF1D`
 - All versions and assets: **[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
 The installer is a single self-contained file: it already includes the tray app, all translations, the uninstaller and the documentation. Downloading `TemperatureTray.exe` separately is **not** required. The compiled files in the repository root are the same build artifacts for advanced users: `TemperatureTray-Setup.exe` (installer), `TemperatureTray.exe` (main app) and `Uninstall.exe`.
@@ -43,9 +43,10 @@ Temperature Tray has no main window. After installation look at the **notificati
 ## What it does
 
 - **Live temperature in the system tray.** The CPU temperature is drawn as digits directly on the tray icon; the background colour reflects how hot it is. SSD and GPU readings are shown in the tooltip when available.
+- **AMD support without extra downloads.** On AMD Ryzen, CPU and integrated-graphics temperatures come from the AMD Display Library (ADL) built into the installed AMD display driver. No additional utilities or drivers are required; if the driver does not expose a sensor, the reading is simply omitted.
 - **Overheat protection.** Set individual thresholds for CPU, SSD and GPU. If a sensor stays above its threshold for the selected time, you get a notification; a second, critical warning follows if it keeps rising. Everything is configurable, including turning a threshold off.
 - **°C / °F.** Switch the whole interface between Celsius and Fahrenheit: tray digits, tooltips, menu, overlay, notifications, About window and even the threshold dialogs are converted.
-- **In-game overlay.** Optionally show the current readings in the top-left corner of the screen above fullscreen games.
+- **In-game overlay with FPS.** Optionally show live temperatures and the game's FPS in the top-left corner above fullscreen games. FPS is counted from the graphics driver's Present events through ETW, without injecting into the game.
 - **Three languages.** English (default), Русский and 简体中文 — for the app, installer and uninstaller. The language can be chosen during installation or changed later in the menu.
 - **Made for Windows.** High-DPI aware, native notification-area integration, autostart via Task Scheduler, modern Fluent-style windows, no server, no telemetry, no background services other than the tray app itself.
 
@@ -69,6 +70,11 @@ Temperature Tray has no main window. After installation look at the **notificati
 <p align="center">
   <img src="docs/images/overlay-example.png" width="620" alt="Temperature overlay example"><br>
   <sub>In-game overlay (illustrative example on a mock game background)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/overlay-fps-example.png" width="820" alt="Overlay with temperatures and FPS"><br>
+  <sub>Overlay with FPS (real output on a fullscreen Direct3D test window)</sub>
 </p>
 
 ### One interface, three languages
@@ -114,16 +120,18 @@ Temperature Tray has no main window. After installation look at the **notificati
 | Path | Description |
 |---|---|
 | [`src/`](src) | Application source code (C# / WinForms, .NET Framework 4.x). |
-| [`build/`](build) | Application icon assets and build scripts: `app.ico`, `app-icon.png`, `make_app_icon.py`, `build-installer.ps1`. |
+| [`build/`](build) | Application icon assets and build scripts: `app.ico`, `app-icon.png`, `make_app_icon.py`, `build-app.ps1`, `build-uninstaller.ps1`, `build-installer.ps1`. |
 | [`docs/images/`](docs/images) | Screenshots used in this README. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Detailed engineering notes (in Russian). |
+| [`docs/TEST-AMD.md`](docs/TEST-AMD.md) | AMD sensor verification on Ryzen 7 H 255 + Radeon 780M (in Russian). |
+| [`docs/TEST-FPS.md`](docs/TEST-FPS.md) | In-game FPS verification on Windows 11 (in Russian). |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | UI translations: English (default), Russian and Simplified Chinese. |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | User guide and update notes (in Russian). |
-| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.6.0 release binaries. |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.8.0 release binaries. |
 
 ## Building from source
 
-The GUI application is plain C# compiled with the .NET Framework `csc.exe` (the C# compiler shipped with Windows). No Visual Studio or NuGet packages are required. The tray app is built from `src/` into `TemperatureTray.exe`; `build/build-installer.ps1` compresses the distribution files into the single-file installer and compiles the installer from `src/Installer.cs` and related files. Python 3 with Pillow and NumPy is used only to regenerate the app icon via `build/make_app_icon.py` from `build/app-icon-source.png`.
+The GUI application is plain C# compiled with the .NET Framework `csc.exe` (the C# compiler shipped with Windows). No Visual Studio or NuGet packages are required. `build/build-app.ps1` builds the tray app from `src/` into `TemperatureTray.exe`, `build/build-uninstaller.ps1` builds `Uninstall.exe`, and `build/build-installer.ps1` compresses the distribution files into the single-file installer and compiles the installer from `src/Installer.cs` and related files. Python 3 with Pillow and NumPy is used only to regenerate the app icon via `build/make_app_icon.py` from `build/app-icon-source.png`.
 
 ## Credits
 

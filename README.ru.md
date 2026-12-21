@@ -5,7 +5,7 @@
   Компактное нативное приложение с предупреждениями о перегреве, оверлеем в играх, шкалами °C/°F и интерфейсом на трёх языках.</p>
   <p>
     <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="Скачать для Windows" src="https://img.shields.io/badge/Скачать-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="Версия 1.6.0" src="https://img.shields.io/badge/версия-1.6.0-0078D4?style=for-the-badge">
+    <img alt="Версия 1.8.0" src="https://img.shields.io/badge/версия-1.8.0-0078D4?style=for-the-badge">
     <img alt="Без зависимостей" src="https://img.shields.io/badge/runtime-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -21,8 +21,8 @@
 
 ### [⬇ Скачать TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **Версия:** 1.6.0 · **ОС:** Windows 10 / 11 x64 · **Размер:** ~0,6 МБ
-- **SHA-256:** `181225A5DD9746975D0DC2541C996FA822C1F38F73BAC2FCBA842C04C609B1F1`
+- **Версия:** 1.8.0 · **ОС:** Windows 10 / 11 x64 · **Размер:** ~0,6 МБ
+- **SHA-256:** `1404BAAEB2FC87502525A3C015305478F18538B097AAA56503FAB50EF3A3BF1D`
 - Все версии и файлы: **[Релизы](https://github.com/umd888-lab/TemperatureTray/releases)**
 
 Установщик — один самодостаточный файл: внутри уже есть программа для трея, все переводы, деинсталлятор и документация. Отдельно скачивать `TemperatureTray.exe` **не нужно**. Файлы в корне репозитория — те же готовые сборки для опытных пользователей: `TemperatureTray-Setup.exe` (установщик), `TemperatureTray.exe` (программа) и `Uninstall.exe`.
@@ -43,9 +43,10 @@
 ## Что делает приложение
 
 - **Живая температура в трее.** Температура CPU рисуется цифрами прямо на иконке в трее, а цвет фона зависит от нагрева. При наведении курсора показываются CPU, SSD и GPU (если датчики доступны).
+- **Поддержка AMD без дополнительных загрузок.** На AMD Ryzen температура процессора и встроенной графики читается через AMD Display Library (ADL), которая входит в установленный видеодрайвер AMD. Отдельные утилиты и драйверы не нужны; если драйвер не отдаёт датчик, показатель просто отсутствует.
 - **Защита от перегрева.** Отдельные пороги для CPU, SSD и GPU. Если температура держится выше порога заданное время, появляется уведомление; при дальнейшем росте — критическое предупреждение. Порог можно отключить.
 - **°C / °F.** Переключение всего интерфейса между Цельсием и Фаренгейтом: цифры на иконке, подсказки, меню, оверлей, уведомления, окно «О программе» и даже диалоги порогов пересчитываются автоматически.
-- **Оверлей в играх.** При желании текущие показания показываются в левом верхнем углу поверх полноэкранной игры.
+- **Оверлей в играх с FPS.** При желании в левом верхнем углу поверх полноэкранной игры показываются текущие температуры и FPS игры. FPS считается по событиям Present графического драйвера через ETW, без внедрения в игру.
 - **Три языка.** English (по умолчанию), Русский и 简体中文 — для приложения, установщика и деинсталлятора. Язык выбирается при установке и меняется в меню в любой момент.
 - **Аккуратно сделано для Windows.** Поддержка High-DPI, нативная интеграция с системным треем, автозапуск через Планировщик задач, окна в стиле Fluent. Никаких серверов, телеметрии и лишних фоновых служб.
 
@@ -69,6 +70,11 @@
 <p align="center">
   <img src="docs/images/overlay-example.png" width="620" alt="Пример оверлея с температурой"><br>
   <sub>Оверлей в игре (иллюстративный пример на фоне макета игры)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/overlay-fps-example.png" width="820" alt="Оверлей с температурой и FPS"><br>
+  <sub>Оверлей с FPS (реальный вывод на полноэкранном тестовом окне Direct3D)</sub>
 </p>
 
 ### Один интерфейс — три языка
@@ -114,16 +120,18 @@
 | Путь | Описание |
 |---|---|
 | [`src/`](src) | Исходный код приложения (C# / WinForms, .NET Framework 4.x). |
-| [`build/`](build) | Ресурсы иконки и скрипты сборки: `app.ico`, `app-icon.png`, `make_app_icon.py`, `build-installer.ps1`. |
+| [`build/`](build) | Ресурсы иконки и скрипты сборки: `app.ico`, `app-icon.png`, `make_app_icon.py`, `build-app.ps1`, `build-uninstaller.ps1`, `build-installer.ps1`. |
 | [`docs/images/`](docs/images) | Скриншоты для этого README. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Подробные технические заметки о внутреннем устройстве (на русском). |
+| [`docs/TEST-AMD.md`](docs/TEST-AMD.md) | Проверка AMD-датчиков на Ryzen 7 H 255 + Radeon 780M. |
+| [`docs/TEST-FPS.md`](docs/TEST-FPS.md) | Проверка FPS в игровом оверлее на Windows 11. |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | Локализация интерфейса: английская (по умолчанию), русская и китайская. |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | Руководство пользователя и памятка по обновлению. |
-| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Готовые сборки версии 1.6.0. |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Готовые сборки версии 1.8.0. |
 
 ## Сборка из исходников
 
-Приложение написано на чистом C# и компилируется штатным `csc.exe` из .NET Framework — Visual Studio и NuGet-пакеты не нужны. Программа для трея собирается из `src/` в `TemperatureTray.exe`; `build/build-installer.ps1` упаковывает файлы дистрибутива в один самораспаковывающийся установщик и компилирует его из `src/Installer.cs` и связанных файлов. Python 3 с Pillow и NumPy используется только для пересборки иконки в `build/make_app_icon.py` из `build/app-icon-source.png`.
+Приложение написано на чистом C# и компилируется штатным `csc.exe` из .NET Framework — Visual Studio и NuGet-пакеты не нужны. `build/build-app.ps1` собирает программу для трея из `src/` в `TemperatureTray.exe`, `build/build-uninstaller.ps1` собирает `Uninstall.exe`, а `build/build-installer.ps1` упаковывает файлы дистрибутива в один самораспаковывающийся установщик и компилирует его из `src/Installer.cs` и связанных файлов. Python 3 с Pillow и NumPy используется только для пересборки иконки в `build/make_app_icon.py` из `build/app-icon-source.png`.
 
 ## Автор
 
