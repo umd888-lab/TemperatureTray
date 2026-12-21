@@ -5,7 +5,7 @@
   一款小巧的原生 Windows 应用，支持过热提醒、游戏内叠加显示、°C/°F 切换和三语界面。</p>
   <p>
     <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="下载 Windows 版" src="https://img.shields.io/badge/下载-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="版本 1.9.0" src="https://img.shields.io/badge/版本-1.9.0-0078D4?style=for-the-badge">
+    <img alt="版本 1.9.1" src="https://img.shields.io/badge/版本-1.9.1-0078D4?style=for-the-badge">
     <img alt="无需额外依赖" src="https://img.shields.io/badge/运行时-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -21,8 +21,8 @@
 
 ### [⬇ 下载 TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **版本：** 1.9.0 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
-- **SHA-256：** `E4456B99AF16C624A13F3035A3E3E51F3AA578D3EF4CEB2CA5A1BBF31134CDB4`
+- **版本：** 1.9.1 · **系统：** Windows 10 / 11 x64 · **大小：** 约 0.6 MB
+- **SHA-256：** `50F3297E3493B59683FC1CCA06E5F2A652BF1687FC540423C3018A8FFF9647B1`
 - 所有版本和文件：**[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
 安装程序是一个自包含的单文件：其中已经包含托盘程序、全部翻译、卸载程序和文档。**不需要**单独下载 `TemperatureTray.exe`。仓库根目录中的可执行文件是同一版本的构建产物，供高级用户使用：`TemperatureTray-Setup.exe`（安装程序）、`TemperatureTray.exe`（主程序）和 `Uninstall.exe`（卸载程序）。
@@ -47,7 +47,7 @@
 - **过热保护。** 可为 CPU、SSD 和 GPU 分别设置阈值。温度超过阈值并持续设定时间后会显示通知；如果继续升高，还会出现严重警告。阈值可以关闭。
 - **°C / °F。** 整个界面都可以在摄氏度和华氏度之间切换：托盘数字、提示、菜单、游戏叠加层、通知、关于窗口甚至阈值对话框都会自动换算。
 - **带 FPS 的游戏内叠加层。** 可选在全屏游戏画面左上角显示当前温度和游戏 FPS。FPS 通过 ETW 读取显卡驱动的 Present 事件，不会注入游戏进程。
-- **更新检查。** 启动时和每天自动检查，也可从托盘菜单或“关于”窗口手动检查 GitHub Releases；发现新版本后可在原位置下载并安装。会检查文件大小、SHA-256（如果 GitHub 提供）和安装程序内的版本号。可以关闭自动检查；不会发送遥测数据。
+- **更新检查。** 启动时和每天自动检查，也可从“关于”窗口手动检查 GitHub Releases；发现新版本后可在原位置下载并安装。会检查文件大小、SHA-256（如果 GitHub 提供）和安装程序内的版本号。可以在“设置”中关闭自动检查；不会发送遥测数据。
 - **三种语言。** English（默认）、Русский 和简体中文 — 应用、安装程序和卸载程序均支持。安装时可以选语言，之后也可以在菜单中随时更改。
 - **为 Windows 打造。** 支持高 DPI，原生系统托盘集成，通过任务计划程序实现自启动，采用 Fluent 风格窗口。没有服务器、遥测或多余的后台服务。唯一的网络访问是检查 GitHub Releases 更新。
 
@@ -129,7 +129,7 @@
 | [`docs/TEST-UPDATE.md`](docs/TEST-UPDATE.md) | 更新机制验证（俄语）。 |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | 界面本地化文本：英语（默认）、俄语、简体中文。 |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | 用户指南和更新说明（俄语）。 |
-| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.9.0 版本的发布文件。 |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | 1.9.1 版本的发布文件。 |
 
 ## 从源码构建
 
@@ -140,7 +140,7 @@
 应用内的更新检查读取本仓库最新的 GitHub Release，并查找名为 `TemperatureTray-Setup.exe` 的资源。要让某个版本作为更新提供：
 
 1. 更新 `src/AssemblyInfo.cs`、`src/SetupAssemblyInfo.cs`、`src/UninstallAssemblyInfo.cs` 以及 `Program.cs` 中的备用版本号，然后重新构建应用、卸载程序和安装程序。
-2. 提交并打上发布标签（例如 `v1.9.0`）。
+2. 提交并打上发布标签（例如 `v1.9.1`）。
 3. 用该标签创建 GitHub Release，并上传 `TemperatureTray-Setup.exe`。
 
 仅有分支中的标签或文件不会触发应用内更新，因为检查使用的是 releases API。应用会检查资源大小、GitHub 提供的 SHA-256（如果有）以及下载的安装程序内部的版本号。

@@ -46,7 +46,7 @@ namespace TemperatureTray
                     }
                     return asm.GetName().Version.ToString();
                 }
-                catch { return "1.9.0"; }
+                catch { return "1.9.1"; }
             }
         }
         public const string AppId = "Temperature.Monitor";
@@ -150,7 +150,6 @@ namespace TemperatureTray
         private static ToolStripMenuItem itemHold;
         private static ToolStripMenuItem itemAutostart;
         private static ToolStripMenuItem itemOverlay;
-        private static ToolStripMenuItem itemUpdates;
         private static ToolStripMenuItem itemAutoUpdates;
         private static ToolStripMenuItem itemLanguage;
         private static ToolStripMenuItem itemHelp;
@@ -901,11 +900,6 @@ namespace TemperatureTray
 
             menu.Items.Add(itemSettings);
 
-            itemUpdates = new ToolStripMenuItem(labels["updateMenu"]);
-            FluentMenu.SetItemImage(itemUpdates, FluentIcons.Globe());
-            itemUpdates.Click += OnCheckUpdates;
-            menu.Items.Add(itemUpdates);
-
             itemHelp = new ToolStripMenuItem(labels["help"]);
             FluentMenu.SetItemImage(itemHelp, FluentIcons.Document());
             itemHelp.Click += OnHelp;
@@ -1573,11 +1567,6 @@ namespace TemperatureTray
         }
 
         // --- checking the GitHub repository for a newer release ---------------
-
-        private static void OnCheckUpdates(object sender, EventArgs e)
-        {
-            BeginManualUpdateCheck();
-        }
 
         private static void OnAutoUpdateToggle(object sender, EventArgs e)
         {
