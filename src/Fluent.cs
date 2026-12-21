@@ -719,8 +719,12 @@ public sealed class FluentAbout : Form
     private readonly RichTextBox info;
     private readonly Label signatureLabel;
     private readonly FluentButton close;
+    private readonly FluentButton checkUpdates;
     private readonly Font regular;
     private readonly Font bold;
+
+    // Raised when the user clicks "Check for updates" in the About window.
+    public event EventHandler UpdateCheckRequested;
 
     // The empty space around the whole content of the window: the same on
     // every side - above, below, on the left and on the right.
@@ -806,6 +810,23 @@ public sealed class FluentAbout : Form
         close.MouseEnter += OnCloseEnter;
         close.MouseLeave += OnCloseLeave;
         Controls.Add(close);
+
+        checkUpdates = new FluentButton();
+        checkUpdates.Text = "Check for updates";
+        checkUpdates.CornerRadius = Dpi.Px(4);
+        checkUpdates.ForeColor = FluentMenuRenderer.Text;
+        checkUpdates.BackColor = FluentMenuRenderer.Surface;
+        checkUpdates.LineColor = FluentMenuRenderer.Border;
+        checkUpdates.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+        checkUpdates.Size = new Size(Dpi.Px(160), Dpi.Px(32));
+        checkUpdates.Location = new Point(Dpi.Px(156), Dpi.Px(356));
+        checkUpdates.Cursor = Cursors.Hand;
+        checkUpdates.Click += delegate
+        {
+            EventHandler handler = UpdateCheckRequested;
+            if (handler != null) { handler(this, EventArgs.Empty); }
+        };
+        Controls.Add(checkUpdates);
 
         AcceptButton = close;
         CancelButton = close;
@@ -929,6 +950,7 @@ public sealed class FluentAbout : Form
         signatureLabel.Location = new Point(Dpi.Px(Pad), textTop + textHeight + signatureGap);
         signatureLabel.Size = new Size(textWidth, signatureHeight);
         close.Location = new Point(close.Location.X, textTop + textHeight + signatureBlock + gap);
+        checkUpdates.Location = new Point(checkUpdates.Location.X, close.Location.Y);
     }
 
     private static bool HasCjk(string text)
@@ -951,6 +973,10 @@ public sealed class FluentAbout : Form
 
     public void SetCloseText(string text) {
         close.Text = text;
+    }
+
+    public void SetUpdateText(string text) {
+        checkUpdates.Text = text;
     }
 
     protected override void OnPaint(PaintEventArgs e) {

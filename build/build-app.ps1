@@ -37,7 +37,9 @@ $files = @(
     'Program.cs',
     'Prompt.cs',
     'Sensors.cs',
-    'Settings.cs'
+    'Settings.cs',
+    'UpdateDialogs.cs',
+    'UpdateService.cs'
 )
 
 $outFile = Join-Path $OutDir 'TemperatureTray.exe'
@@ -53,6 +55,7 @@ $cscArgs += '/reference:System.Core.dll'
 $cscArgs += '/reference:System.Drawing.dll'
 $cscArgs += '/reference:System.Windows.Forms.dll'
 $cscArgs += '/reference:System.Management.dll'
+$cscArgs += '/reference:System.Runtime.Serialization.dll'
 foreach ($name in $files) {
     $path = Join-Path (Join-Path $ProjectDir 'src') $name
     if (-not (Test-Path $path)) { throw "Source file not found: $path" }

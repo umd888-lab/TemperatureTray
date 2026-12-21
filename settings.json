@@ -8,6 +8,8 @@
   "criticalOffset": 10,
   "criticalSeconds": 120,
   "gameOverlay": true,
+  "autoCheckUpdates": true,
+  "skippedUpdateVersion": "",
   "language": "en",
   "iconStyle": "square",
   "temperatureUnit": "c"

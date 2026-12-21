@@ -136,6 +136,19 @@ namespace TemperatureTray
             Set("appName", "Temperature Tray");
             Set("autostart", "Start with Windows");
             Set("overlayMenu", "Show in games");
+            Set("updateMenu", "Check for updates");
+            Set("updateAuto", "Check for updates automatically");
+            Set("updateChecking", "Checking for updates...");
+            Set("updateNone", "You have the latest version ({0}).");
+            Set("updateNoRelease", "No published releases found.");
+            Set("updateError", "Could not check for updates.\n\n{0}");
+            Set("updateFoundTitle", "Update available");
+            Set("updateFound", "Version {0} is available.\nYou have version {1}.\n\nInstall the update now?");
+            Set("updateInstall", "Install update");
+            Set("updateLater", "Later");
+            Set("updateDownloadTitle", "Updating Temperature Tray");
+            Set("updateDownloading", "Downloading update {0}...");
+            Set("updateInstallFailed", "The update could not be installed.\n\n{0}");
             Set("languageMenu", "Language");
             Set("langRussian", "Russian");
             Set("langEnglish", "English");
@@ -442,6 +455,11 @@ namespace TemperatureTray
         public string IconStyle = "square";
         // the temperature line over a fullscreen game
         public bool GameOverlay = true;
+        // check GitHub Releases for a newer version at startup and every day
+        public bool AutoCheckUpdates = true;
+        // the version the user chose to postpone; it is not offered again
+        // automatically, but a manual check still shows it
+        public string SkippedUpdateVersion = "";
         // the language of the interface: "en" (default), "ru" or "zh"
         public string Language = Languages.English;
         // the temperature unit of the interface: "c" (Celsius) or "f" (Fahrenheit)
@@ -539,6 +557,31 @@ namespace TemperatureTray
                             else if (rest.StartsWith("false", StringComparison.OrdinalIgnoreCase)) { GameOverlay = false; }
                         }
                     }
+
+                    // the automatic check of updates: true or false
+                    int auto = json.IndexOf("\"autoCheckUpdates\"", StringComparison.Ordinal);
+                    if (auto >= 0)
+                    {
+                        int colon = json.IndexOf(':', auto);
+                        if (colon >= 0)
+                        {
+                            string rest = json.Substring(colon + 1).TrimStart();
+                            if (rest.StartsWith("true", StringComparison.OrdinalIgnoreCase)) { AutoCheckUpdates = true; }
+                            else if (rest.StartsWith("false", StringComparison.OrdinalIgnoreCase)) { AutoCheckUpdates = false; }
+                        }
+                    }
+
+                    int skip = json.IndexOf("\"skippedUpdateVersion\"", StringComparison.Ordinal);
+                    if (skip >= 0)
+                    {
+                        int colon = json.IndexOf(':', skip);
+                        if (colon >= 0)
+                        {
+                            int pos = colon + 1;
+                            string value;
+                            if (Json.ReadString(json, ref pos, out value)) { SkippedUpdateVersion = value; }
+                        }
+                    }
                 }
             }
             catch { }
@@ -574,6 +617,8 @@ namespace TemperatureTray
                 sb.Append("  \"criticalOffset\": ").Append(CriticalOffset.ToString(CultureInfo.InvariantCulture)).Append(",\n");
                 sb.Append("  \"criticalSeconds\": ").Append(CriticalSeconds.ToString(CultureInfo.InvariantCulture)).Append(",\n");
                 sb.Append("  \"gameOverlay\": ").Append(GameOverlay ? "true" : "false").Append(",\n");
+                sb.Append("  \"autoCheckUpdates\": ").Append(AutoCheckUpdates ? "true" : "false").Append(",\n");
+                sb.Append("  \"skippedUpdateVersion\": ").Append(Json.Quote(SkippedUpdateVersion ?? "")).Append(",\n");
                 sb.Append("  \"language\": ").Append(Json.Quote(Language)).Append(",\n");
                 sb.Append("  \"iconStyle\": ").Append(Json.Quote(IconStyle)).Append(",\n");
                 sb.Append("  \"temperatureUnit\": ").Append(Json.Quote(TemperatureUnit)).Append("\n");

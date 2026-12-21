@@ -5,7 +5,7 @@
   A small native Windows app with overheat alerts, a game overlay, °C/°F switching and a trilingual interface.</p>
   <p>
     <a href="https://github.com/umd888-lab/TemperatureTray/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%7C%2011-2ea44f?style=for-the-badge&logo=windows11&logoColor=white"></a>
-    <img alt="Version 1.8.0" src="https://img.shields.io/badge/version-1.8.0-0078D4?style=for-the-badge">
+    <img alt="Version 1.9.0" src="https://img.shields.io/badge/version-1.9.0-0078D4?style=for-the-badge">
     <img alt="No dependencies" src="https://img.shields.io/badge/runtime-.NET%20Framework%204.x-512BD4?style=for-the-badge">
   </p>
   <p>
@@ -21,8 +21,8 @@
 
 ### [⬇ Download TemperatureTray-Setup.exe](https://github.com/umd888-lab/TemperatureTray/releases/latest/download/TemperatureTray-Setup.exe)
 
-- **Version:** 1.8.0 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
-- **SHA-256:** `1404BAAEB2FC87502525A3C015305478F18538B097AAA56503FAB50EF3A3BF1D`
+- **Version:** 1.9.0 · **OS:** Windows 10 / 11 x64 · **Size:** ~0.6 MB
+- **SHA-256:** `E4456B99AF16C624A13F3035A3E3E51F3AA578D3EF4CEB2CA5A1BBF31134CDB4`
 - All versions and assets: **[Releases](https://github.com/umd888-lab/TemperatureTray/releases)**
 
 The installer is a single self-contained file: it already includes the tray app, all translations, the uninstaller and the documentation. Downloading `TemperatureTray.exe` separately is **not** required. The compiled files in the repository root are the same build artifacts for advanced users: `TemperatureTray-Setup.exe` (installer), `TemperatureTray.exe` (main app) and `Uninstall.exe`.
@@ -47,8 +47,9 @@ Temperature Tray has no main window. After installation look at the **notificati
 - **Overheat protection.** Set individual thresholds for CPU, SSD and GPU. If a sensor stays above its threshold for the selected time, you get a notification; a second, critical warning follows if it keeps rising. Everything is configurable, including turning a threshold off.
 - **°C / °F.** Switch the whole interface between Celsius and Fahrenheit: tray digits, tooltips, menu, overlay, notifications, About window and even the threshold dialogs are converted.
 - **In-game overlay with FPS.** Optionally show live temperatures and the game's FPS in the top-left corner above fullscreen games. FPS is counted from the graphics driver's Present events through ETW, without injecting into the game.
+- **Update check.** Check GitHub Releases automatically (at startup and once a day) or on demand from the tray menu or About window; a newer release can be downloaded and installed in place. The check verifies the asset size, SHA-256 when GitHub provides it, and the version inside the installer. Automatic checks can be turned off; no telemetry is sent.
 - **Three languages.** English (default), Русский and 简体中文 — for the app, installer and uninstaller. The language can be chosen during installation or changed later in the menu.
-- **Made for Windows.** High-DPI aware, native notification-area integration, autostart via Task Scheduler, modern Fluent-style windows, no server, no telemetry, no background services other than the tray app itself.
+- **Made for Windows.** High-DPI aware, native notification-area integration, autostart via Task Scheduler, modern Fluent-style windows, no server, no telemetry, no background services other than the tray app itself. The only network access is the update check to GitHub Releases.
 
 ## Screenshots
 
@@ -125,13 +126,24 @@ Temperature Tray has no main window. After installation look at the **notificati
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Detailed engineering notes (in Russian). |
 | [`docs/TEST-AMD.md`](docs/TEST-AMD.md) | AMD sensor verification on Ryzen 7 H 255 + Radeon 780M (in Russian). |
 | [`docs/TEST-FPS.md`](docs/TEST-FPS.md) | In-game FPS verification on Windows 11 (in Russian). |
+| [`docs/TEST-UPDATE.md`](docs/TEST-UPDATE.md) | Update-check verification (in Russian). |
 | `labels.en.json`, `labels.json`, `labels.zh.json` | UI translations: English (default), Russian and Simplified Chinese. |
 | `INSTRUCTIONS.txt`, `ОБНОВЛЕНИЕ.txt` | User guide and update notes (in Russian). |
-| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.8.0 release binaries. |
+| `TemperatureTray-Setup.exe`, `TemperatureTray.exe`, `Uninstall.exe` | Version 1.9.0 release binaries. |
 
 ## Building from source
 
 The GUI application is plain C# compiled with the .NET Framework `csc.exe` (the C# compiler shipped with Windows). No Visual Studio or NuGet packages are required. `build/build-app.ps1` builds the tray app from `src/` into `TemperatureTray.exe`, `build/build-uninstaller.ps1` builds `Uninstall.exe`, and `build/build-installer.ps1` compresses the distribution files into the single-file installer and compiles the installer from `src/Installer.cs` and related files. Python 3 with Pillow and NumPy is used only to regenerate the app icon via `build/make_app_icon.py` from `build/app-icon-source.png`.
+
+## Publishing a release
+
+The in-app update check reads the latest GitHub Release of this repository and expects an asset named `TemperatureTray-Setup.exe`. To make a version available as an update:
+
+1. Bump the version in `src/AssemblyInfo.cs`, `src/SetupAssemblyInfo.cs`, `src/UninstallAssemblyInfo.cs` and the fallback in `Program.cs`; rebuild the app, uninstaller and installer.
+2. Commit and tag the release (for example `v1.9.0`).
+3. Create a GitHub Release from that tag and attach `TemperatureTray-Setup.exe`.
+
+Tags or files in the branch alone do not trigger the in-app update, because the check uses the releases API. The app verifies the asset size, the SHA-256 digest when GitHub provides it, and the version inside the downloaded installer.
 
 ## Credits
 

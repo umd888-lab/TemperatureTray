@@ -46,7 +46,7 @@ namespace TemperatureTray
                     }
                     return asm.GetName().Version.ToString();
                 }
-                catch { return "1.8.0"; }
+                catch { return "1.9.0"; }
             }
         }
         public const string AppId = "Temperature.Monitor";
@@ -105,6 +105,15 @@ namespace TemperatureTray
         private static FpsMonitor fpsMonitor = null;
         private static int fpsLoggedPid = 0;
 
+        // Update checking. The network work runs on a background thread; this
+        // invisible control brings the result back to the UI thread.
+        private static Control uiInvoker = null;
+        private static DateTime nextUpdateCheckUtc = DateTime.MinValue;
+        private static bool updateCheckRunning = false;
+        private static bool updatePromptOpen = false;
+        private static bool updateInstallRunning = false;
+        private static UpdateService.UpdateCheckResult pendingAutoUpdate = null;
+
         // the icon of the notification area
         private static int dpi = 96;
         private static int iconSize = 16;
@@ -141,6 +150,8 @@ namespace TemperatureTray
         private static ToolStripMenuItem itemHold;
         private static ToolStripMenuItem itemAutostart;
         private static ToolStripMenuItem itemOverlay;
+        private static ToolStripMenuItem itemUpdates;
+        private static ToolStripMenuItem itemAutoUpdates;
         private static ToolStripMenuItem itemLanguage;
         private static ToolStripMenuItem itemHelp;
         private static ToolStripMenuItem itemAbout;
@@ -673,6 +684,12 @@ namespace TemperatureTray
             // frames; its ETW session must not stay in the system.
             FpsMonitor.ClearStaleSession();
 
+            // The invisible control is the way a background thread returns
+            // the result of an update check to the UI thread.
+            uiInvoker = new Control();
+            try { uiInvoker.CreateControl(); } catch { }
+            nextUpdateCheckUtc = DateTime.UtcNow.AddSeconds(15);
+
             // The readings of the sensors are collected in a background
             // thread, so the icon never freezes.
             Thread collector = new Thread(new ThreadStart(CollectorLoop));
@@ -683,7 +700,7 @@ namespace TemperatureTray
             // cache.
             System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
             timer.Interval = 1000;
-            timer.Tick += delegate { UpdateIcons(false); UpdateOverlay(); };
+            timer.Tick += delegate { UpdateIcons(false); UpdateOverlay(); UpdateTimerTick(); };
             timer.Start();
 
             UpdateIcons(true);
@@ -692,6 +709,11 @@ namespace TemperatureTray
 
             Application.Run();
             StopFpsMonitor();
+            if (uiInvoker != null)
+            {
+                try { uiInvoker.Dispose(); } catch { }
+                uiInvoker = null;
+            }
         }
 
         // The menu of the tray.
@@ -849,6 +871,12 @@ namespace TemperatureTray
             itemOverlay.Click += OnOverlayToggle;
             itemSettings.DropDownItems.Add(itemOverlay);
 
+            // the daily check of GitHub Releases for a newer version
+            itemAutoUpdates = new ToolStripMenuItem(labels["updateAuto"]);
+            FluentMenu.SetItemImage(itemAutoUpdates, FluentIcons.Globe());
+            itemAutoUpdates.Click += OnAutoUpdateToggle;
+            itemSettings.DropDownItems.Add(itemAutoUpdates);
+
             // the language of the interface: English, Russian or Chinese
             itemSettings.DropDownItems.Add(new ToolStripSeparator());
             itemLanguage = new ToolStripMenuItem(labels["languageMenu"]);
@@ -872,6 +900,11 @@ namespace TemperatureTray
             itemSettings.DropDownItems.Add(itemLanguage);
 
             menu.Items.Add(itemSettings);
+
+            itemUpdates = new ToolStripMenuItem(labels["updateMenu"]);
+            FluentMenu.SetItemImage(itemUpdates, FluentIcons.Globe());
+            itemUpdates.Click += OnCheckUpdates;
+            menu.Items.Add(itemUpdates);
 
             itemHelp = new ToolStripMenuItem(labels["help"]);
             FluentMenu.SetItemImage(itemHelp, FluentIcons.Document());
@@ -1336,6 +1369,7 @@ namespace TemperatureTray
             }
             itemAutostart.Checked = autostartEnabled;
             itemOverlay.Checked = settings.GameOverlay;
+            itemAutoUpdates.Checked = settings.AutoCheckUpdates;
             // the chosen language is marked with a check mark
             foreach (ToolStripItem item in itemLanguage.DropDownItems)
             {
@@ -1536,6 +1570,274 @@ namespace TemperatureTray
             }
             catch { }
             fpsMonitor = null;
+        }
+
+        // --- checking the GitHub repository for a newer release ---------------
+
+        private static void OnCheckUpdates(object sender, EventArgs e)
+        {
+            BeginManualUpdateCheck();
+        }
+
+        private static void OnAutoUpdateToggle(object sender, EventArgs e)
+        {
+            settings.AutoCheckUpdates = !settings.AutoCheckUpdates;
+            settings.Save();
+            Log.Write("Automatic update check is now " + (settings.AutoCheckUpdates ? "on" : "off"));
+            if (settings.AutoCheckUpdates)
+            {
+                pendingAutoUpdate = null;
+                nextUpdateCheckUtc = DateTime.UtcNow;
+            }
+            UpdateMenuState();
+        }
+
+        private static void UpdateTimerTick()
+        {
+            MaybeAutoUpdateCheck();
+            if (pendingAutoUpdate != null && !settings.AutoCheckUpdates)
+            {
+                pendingAutoUpdate = null;
+            }
+            if (pendingAutoUpdate != null && !updatePromptOpen && !updateInstallRunning &&
+                !ShouldDeferAutoPrompt())
+            {
+                UpdateService.UpdateCheckResult pending = pendingAutoUpdate;
+                pendingAutoUpdate = null;
+                if (pending.Update != null &&
+                    pending.Update.VersionString != settings.SkippedUpdateVersion)
+                {
+                    ShowUpdatePrompt(pending.Update, false);
+                }
+            }
+        }
+
+        // The automatic check runs 15 seconds after startup and then once a
+        // day. It is silent when there is nothing new; a found update waits
+        // until no game is fullscreen and no dialog is open.
+        private static void MaybeAutoUpdateCheck()
+        {
+            if (!settings.AutoCheckUpdates) { return; }
+            if (updateCheckRunning || updatePromptOpen || updateInstallRunning) { return; }
+            if (DateTime.UtcNow < nextUpdateCheckUtc) { return; }
+            nextUpdateCheckUtc = DateTime.UtcNow.AddHours(24);
+            updateCheckRunning = true;
+
+            Thread thread = new Thread(delegate()
+            {
+                UpdateService.UpdateCheckResult result;
+                try { result = UpdateService.CheckForUpdate(AppVersion); }
+                catch (Exception ex)
+                {
+                    result = new UpdateService.UpdateCheckResult();
+                    result.Error = ex.Message;
+                }
+                try
+                {
+                    Control invoker = uiInvoker;
+                    if (invoker != null && invoker.IsHandleCreated)
+                    {
+                        invoker.BeginInvoke(new Action(delegate
+                        {
+                            CompleteAutoUpdateCheck(result);
+                        }));
+                    }
+                    else
+                    {
+                        updateCheckRunning = false;
+                    }
+                }
+                catch { updateCheckRunning = false; }
+            });
+            thread.IsBackground = true;
+            thread.Name = "TemperatureTray update check";
+            thread.Start();
+        }
+
+        private static void CompleteAutoUpdateCheck(UpdateService.UpdateCheckResult result)
+        {
+            updateCheckRunning = false;
+            if (!settings.AutoCheckUpdates) { return; }
+            if (result == null) { return; }
+            if (result.Error != null)
+            {
+                Log.Write("Update check failed: " + result.Error);
+                return;
+            }
+            if (result.NoRelease)
+            {
+                Log.Write("Update check: no published releases");
+                return;
+            }
+            if (!result.HasUpdate)
+            {
+                Log.Write("Update check: no newer release (current " + AppVersion + ")");
+                return;
+            }
+
+            Log.Write("Update available: " + result.Update.VersionString +
+                " (current " + AppVersion + ")");
+            if (result.Update.VersionString == settings.SkippedUpdateVersion) { return; }
+            if (ShouldDeferAutoPrompt())
+            {
+                pendingAutoUpdate = result;
+                return;
+            }
+            ShowUpdatePrompt(result.Update, false);
+        }
+
+        // The update window must not cover a fullscreen game or another
+        // window of the program (About, Help, threshold dialog).
+        private static bool ShouldDeferAutoPrompt()
+        {
+            try
+            {
+                foreach (Form form in Application.OpenForms)
+                {
+                    if (form == gameOverlay) { continue; }
+                    if (form.Visible) { return true; }
+                }
+                Rectangle monitor;
+                int dpi;
+                if (GameOverlay.FullscreenForeground(out monitor, out dpi)) { return true; }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void BeginManualUpdateCheck()
+        {
+            if (updateCheckRunning || updatePromptOpen || updateInstallRunning) { return; }
+            updateCheckRunning = true;
+            UpdateService.UpdateCheckResult result = null;
+            Exception error = null;
+            try
+            {
+                using (FluentProgress progress = new FluentProgress(labels["appName"],
+                    labels["updateChecking"], delegate
+                    {
+                        return (object)UpdateService.CheckForUpdate(AppVersion);
+                    }))
+                {
+                    progress.Run();
+                    result = progress.Result as UpdateService.UpdateCheckResult;
+                    error = progress.Error;
+                }
+            }
+            catch (Exception ex) { error = ex; }
+            updateCheckRunning = false;
+
+            if (error != null)
+            {
+                ShowUpdateNotice(string.Format(CultureInfo.InvariantCulture,
+                    labels["updateError"], error.Message));
+                return;
+            }
+            if (result == null)
+            {
+                ShowUpdateNotice(labels["updateNoRelease"]);
+                return;
+            }
+            if (result.Error != null)
+            {
+                ShowUpdateNotice(string.Format(CultureInfo.InvariantCulture,
+                    labels["updateError"], result.Error));
+                return;
+            }
+            if (result.NoRelease)
+            {
+                ShowUpdateNotice(labels["updateNoRelease"]);
+                return;
+            }
+            if (!result.HasUpdate)
+            {
+                ShowUpdateNotice(string.Format(CultureInfo.InvariantCulture,
+                    labels["updateNone"], AppVersion));
+                return;
+            }
+            Log.Write("Update available (manual): " + result.Update.VersionString);
+            ShowUpdatePrompt(result.Update, true);
+        }
+
+        private static void ShowUpdateNotice(string message)
+        {
+            if (updatePromptOpen || updateInstallRunning) { return; }
+            updatePromptOpen = true;
+            try
+            {
+                using (FluentUpdatePrompt dlg = new FluentUpdatePrompt())
+                {
+                    dlg.SetContent(labels["appName"], message, labels["okButton"], null);
+                    dlg.ShowDialog();
+                }
+            }
+            catch { }
+            finally { updatePromptOpen = false; }
+        }
+
+        private static void ShowUpdatePrompt(UpdateService.UpdateInfo update, bool manual)
+        {
+            if (updatePromptOpen || updateInstallRunning) { return; }
+            updatePromptOpen = true;
+            bool install = false;
+            try
+            {
+                string message = string.Format(CultureInfo.InvariantCulture,
+                    labels["updateFound"], update.VersionString, AppVersion);
+                using (FluentUpdatePrompt dlg = new FluentUpdatePrompt())
+                {
+                    dlg.SetContent(labels["updateFoundTitle"], message,
+                        labels["updateInstall"], labels["updateLater"]);
+                    install = dlg.ShowDialog() == DialogResult.OK;
+                }
+            }
+            catch { }
+            finally { updatePromptOpen = false; }
+
+            if (!install)
+            {
+                settings.SkippedUpdateVersion = update.VersionString;
+                settings.Save();
+                Log.Write("Update " + update.VersionString + " postponed");
+                return;
+            }
+            Log.Write("Update " + update.VersionString + " accepted");
+            BeginUpdateInstall(update);
+        }
+
+        private static void BeginUpdateInstall(UpdateService.UpdateInfo update)
+        {
+            if (updateInstallRunning) { return; }
+            updateInstallRunning = true;
+            Exception error = null;
+            try
+            {
+                using (FluentProgress progress = new FluentProgress(
+                    labels["updateDownloadTitle"],
+                    string.Format(CultureInfo.InvariantCulture,
+                        labels["updateDownloading"], update.VersionString),
+                    delegate
+                    {
+                        string installer = UpdateService.DownloadInstaller(update);
+                        Log.Write("Update installer downloaded: " + installer);
+                        UpdateService.StartInstaller(installer, root, dataRoot, settings.Language);
+                        Log.Write("Update installer started for " + update.VersionString);
+                        return (object)installer;
+                    }))
+                {
+                    progress.Run();
+                    error = progress.Error;
+                }
+            }
+            catch (Exception ex) { error = ex; }
+            updateInstallRunning = false;
+
+            if (error != null)
+            {
+                Log.Write("Update install failed: " + error.Message);
+                ShowUpdateNotice(string.Format(CultureInfo.InvariantCulture,
+                    labels["updateInstallFailed"], error.Message));
+            }
         }
 
         // The icon of the notification area. The icon is rebuilt only when the
@@ -1962,6 +2264,8 @@ namespace TemperatureTray
                 {
                     dlg.SetTitle(labels["aboutTitle"]);
                     dlg.SetCloseText(labels["aboutClose"]);
+                    dlg.SetUpdateText(labels["updateMenu"]);
+                    dlg.UpdateCheckRequested += delegate { BeginManualUpdateCheck(); };
                     dlg.SetInfo(string.Join(Environment.NewLine, lines.ToArray()), developer);
                     dlg.ShowDialog();
                 }
